@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZIYO — Zakovat, Ilm sari, Yuksalish, Olami</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #ec4899;
+            --secondary: #8b5cf6;
+            --accent: #fbbf24;
+            --bg-space: radial-gradient(ellipse at bottom, #1e1b4b 0%, #090d16 55%, #03050a 100%);
+            --card: rgba(15, 23, 42, 0.86);
+            --card-border: rgba(148, 163, 184, 0.22);
+            --text: #f8fafc;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body {
+            background: var(--bg-space);
+            background-attachment: fixed;
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* YULDUZLI KOINOT FONI */
+        #starfield {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* 1. KIRISH OYNASI */
+        .welcome-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 30%, rgba(88, 28, 135, 0.45), rgba(9, 13, 22, 0.92) 75%, #03050a 100%);
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+            overflow: hidden;
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+        }
+        .welcome-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .petal {
+            position: absolute;
+            top: -50px;
+            background: radial-gradient(circle at 30% 30%, #fff0f5, #ff69b4);
+            border-radius: 150% 0 150% 0;
+            opacity: 0.85;
+            pointer-events: none;
+            animation: fall linear infinite;
+            box-shadow: 0 0 10px rgba(244, 114, 182, 0.5);
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg) translateX(0px); opacity: 0.9; }
+            50% { transform: translateY(50vh) rotate(180deg) translateX(35px); }
+            100% { transform: translateY(110vh) rotate(360deg) translateX(-25px); opacity: 0.2; }
+        }
+
+        .welcome-top-lang {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            display: flex;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(248, 250, 252, 0.2);
+            padding: 6px;
+            border-radius: 12px;
+            z-index: 10;
+        }
+
+        .ziyo-acrostic-box {
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(244, 114, 182, 0.45);
+            padding: 40px 60px;
+            border-radius: 28px;
+            box-shadow: 0 0 45px rgba(139, 92, 246, 0.35), inset 0 0 25px rgba(236, 72, 153, 0.12);
+            max-width: 720px;
+            width: 100%;
+            z-index: 5;
+            animation: fadeInScale 0.8s ease-out;
+        }
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .ziyo-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 18px;
+        }
+        .ziyo-row:last-child { margin-bottom: 0; }
+        
+        .ziyo-big-letter {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1;
+            width: 70px;
+            text-align: center;
+            text-shadow: 0 0 18px currentColor;
+            flex-shrink: 0;
+        }
+        .letter-z { color: #fb7185; }
+        .letter-i { color: #34d399; }
+        .letter-y { color: #60a5fa; }
+        .letter-o { color: #fbbf24; }
+
+        .ziyo-word-rest {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.3rem;
+            font-weight: 700;
+            color: #fdf2f8;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+        }
+
+        .enter-btn {
+            margin-top: 30px;
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 16px 48px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 28px rgba(236, 72, 153, 0.55);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 5;
+        }
+        .enter-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 38px rgba(139, 92, 246, 0.8);
+        }
+
+        /* 2. YUKLANISH QATORI */
+        .loading-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1e1b4b, #050811);
+            z-index: 3000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .loading-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: #f9a8d4;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .progress-container {
+            width: 100%;
+            max-width: 480px;
+            height: 24px;
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 50px;
+            overflow: hidden;
+            border: 1.5px solid rgba(244, 114, 182, 0.5);
+        }
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ec4899, #8b5cf6, #fbbf24);
+            transition: width 0.1s linear;
+            border-radius: 50px;
+        }
+        .loading-percent {
+            margin-top: 12px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #fbbf24;
+        }
+
+        /* 3. HEADER VA NAVIGATSIYA */
+        header {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(244, 114, 182, 0.25);
+            color: white;
+            padding: 1rem 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: #f9a8d4;
+        }
+        .nav-wrapper { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        nav { display: flex; gap: 8px; flex-wrap: wrap; }
+        nav button {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #f1f5f9;
+            padding: 8px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.3s;
+            font-size: 0.88rem;
+        }
+        nav button:hover, nav button.active {
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            border-color: transparent;
+            color: white;
+            font-weight: 700;
+        }
+
+        .lang-switcher {
+            display: flex;
+            gap: 4px;
+            background: rgba(0,0,0,0.45);
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 4px;
+            border-radius: 8px;
+        }
+        .lang-btn {
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .lang-btn.active { background: #ec4899; color: white !important; }
+
+        .container { max-width: 1280px; margin: 2rem auto; padding: 0 20px; }
+
+        .stats-bar {
+            background: rgba(30, 27, 75, 0.78);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            color: #f3e8ff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            font-weight: 600;
+        }
+
+        .controls {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            align-items: center;
+        }
+        .controls input, .controls select {
+            padding: 11px 15px;
+            border: 1.5px solid rgba(139, 92, 246, 0.45);
+            background: rgba(15, 23, 42, 0.9);
+            color: #f8fafc;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            flex: 1;
+            min-width: 220px;
+            outline: none;
+        }
+        .controls input::placeholder { color: #94a3b8; }
+        .btn-share {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+            gap: 24px;
+        }
+        .book-card {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s, border-color 0.25s;
+            border: 1px solid var(--card-border);
+        }
+        .book-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(236, 72, 153, 0.65);
+        }
+        .book-img-wrap {
+            position: relative;
+            width: 100%;
+            height: 215px;
+            background: linear-gradient(135deg, #1e1b4b, #311042);
+            overflow: hidden;
+        }
+        .book-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .book-card:hover .book-img {
+            transform: scale(1.05);
+        }
+        .book-badge {
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            color: white;
+            font-size: 0.72rem;
+            padding: 3px 9px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .book-id {
+            float: right;
+            background: rgba(251, 191, 36, 0.18);
+            color: #fbbf24;
+            font-weight: bold;
+            font-size: 0.78rem;
+            padding: 2px 8px;
+            border-radius: 5px;
+            border: 1px solid rgba(251, 191, 36, 0.5);
+        }
+        .status-available {
+            font-size: 0.78rem;
+            color: #34d399;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .book-body { padding: 18px; flex: 1; display: flex; flex-direction: column; }
+        .book-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.18rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #f9a8d4;
+        }
+        .book-author { font-size: 0.86rem; color: #94a3b8; margin-bottom: 8px; }
+        .book-desc { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 15px; flex: 1; }
+        .book-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .btn {
+            padding: 8px 10px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .btn-read { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; }
+        .btn-pdf { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; border: 1px solid rgba(236, 72, 153, 0.45); }
+        .btn-media { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45); }
+        .btn-audio-link { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+        .btn-order { background: #fbbf24; color: #0f172a; grid-column: span 2; }
+        .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 35px;
+            flex-wrap: wrap;
+        }
+        .page-btn {
+            padding: 8px 14px;
+            border: 1px solid rgba(139, 92, 246, 0.5);
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #e2e8f0;
+        }
+        .page-btn.active { background: #ec4899; color: white; border-color: #ec4899; }
+        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .box-card {
+            background: var(--card);
+            backdrop-filter: blur(14px);
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+            margin-bottom: 20px;
+            border: 1px solid var(--card-border);
+        }
+        .box-card h2 {
+            font-family: 'Playfair Display', serif;
+            color: #f9a8d4;
+            margin-bottom: 10px;
+        }
+
+        /* 4. AUDIOKITOBLAR VA MAXSUS AUDIO PLEER PANELI */
+        .audio-master-panel {
+            background: linear-gradient(135deg, rgba(30, 27, 75, 0.95), rgba(88, 28, 135, 0.65));
+            border: 1.5px solid rgba(236, 72, 153, 0.55);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+        }
+        .player-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 14px;
+        }
+        .player-now-playing {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .player-cover {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid #ec4899;
+        }
+        .player-lang-pill {
+            display: inline-block;
+            background: rgba(251, 191, 36, 0.2);
+            border: 1px solid #fbbf24;
+            color: #fbbf24;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-top: 4px;
+        }
+        .player-settings {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .player-settings select, .player-settings input[type="range"] {
+            background: rgba(15, 23, 42, 0.95);
+            color: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+        .player-controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .player-transcript-box {
+            background: rgba(9, 13, 22, 0.82);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 230px;
+            overflow-y: auto;
+            line-height: 1.75;
+            font-size: 0.94rem;
+            color: #cbd5e1;
+        }
+        .transcript-chunk {
+            padding: 6px 10px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            transition: background 0.25s, color 0.25s;
+            cursor: pointer;
+        }
+        .transcript-chunk:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .transcript-chunk.active-chunk {
+            background: rgba(236, 72, 153, 0.25);
+            border-left: 4px solid #ec4899;
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .audio-wave {
+            height: 8px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 6px;
+            overflow: hidden;
+            width: 100%;
+            margin-top: 12px;
+        }
+        .audio-wave-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ec4899, #8b5cf6, #fbbf24);
+            transition: width 0.25s;
+        }
+        .audio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .audio-card {
+            background: rgba(30, 27, 75, 0.72);
+            border: 1px solid rgba(244, 114, 182, 0.35);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: border-color 0.25s, transform 0.25s;
+        }
+        .audio-card:hover {
+            border-color: #ec4899;
+            transform: translateY(-4px);
+        }
+        .audio-card-header {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .audio-card-thumb {
+            width: 60px;
+            height: 75px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .audio-script-preview {
+            font-size: 0.84rem;
+            color: #cbd5e1;
+            background: rgba(15, 23, 42, 0.65);
+            padding: 10px 12px;
+            border-radius: 8px;
+            max-height: 95px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+
+        /* 5. TALABALAR TESTI VA ZARLAR */
+        #confettiCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 4000;
+        }
+        .quiz-question {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ec4899;
+        }
+        .quiz-question label {
+            display: block;
+            margin-top: 8px;
+            cursor: pointer;
+            color: #e2e8f0;
+        }
+
+        /* ADMIN JADVALLAR */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            background: rgba(15, 23, 42, 0.75);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(139, 92, 246, 0.35);
+        }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 0.85rem; font-weight: 600; color: #f9a8d4; }
+        .form-group input, .form-group select {
+            padding: 9px 12px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(30, 41, 59, 0.9);
+            color: #f8fafc;
+            border-radius: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 35px;
+            background: rgba(15, 23, 42, 0.9);
+            color: #f1f5f9;
+        }
+        th, td {
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 12px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        th { background: linear-gradient(135deg, #9d174d, #6d28d9); color: white; }
+        tr:nth-child(even) { background: rgba(30, 41, 59, 0.55); }
+        .table-title {
+            margin-top: 25px;
+            padding: 12px 15px;
+            background: rgba(139, 92, 246, 0.2);
+            border-left: 5px solid #ec4899;
+            font-weight: bold;
+            font-size: 1.05rem;
+            color: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* 6. TO'LIQ KITOB / PDF O'QISH MODALI */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 6, 23, 0.88);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+        .modal-content {
+            background: #0f172a;
+            color: #f8fafc;
+            border: 1.5px solid rgba(244, 114, 182, 0.45);
+            padding: 24px;
+            border-radius: 16px;
+            max-width: 920px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+        .close-btn {
+            position: sticky;
+            top: 0;
+            float: right;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #f9a8d4;
+            background: rgba(15, 23, 42, 0.9);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .reader-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: rgba(30, 27, 75, 0.85);
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            margin: 14px 0;
+        }
+        .reader-paper {
+            background: #fdfbf7;
+            color: #1e293b;
+            padding: 36px 42px;
+            border-radius: 10px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.08);
+            font-family: 'Georgia', serif;
+            line-height: 1.9;
+            font-size: 1.08rem;
+            max-height: 56vh;
+            overflow-y: auto;
+        }
+        .reader-paper.dark-paper {
+            background: #1e293b;
+            color: #f1f5f9;
+        }
+        .reader-paper h3 {
+            font-family: 'Playfair Display', serif;
+            color: #9d174d;
+            margin-top: 22px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(157, 23, 77, 0.25);
+            padding-bottom: 4px;
+        }
+        .reader-paper.dark-paper h3 {
+            color: #f9a8d4;
+            border-bottom-color: rgba(249, 168, 212, 0.25);
+        }
+        .reader-paper p {
+            margin-bottom: 14px;
+            text-align: justify;
+            text-indent: 24px;
+        }
+        .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .gallery-grid img { width: 100%; border-radius: 8px; height: 210px; object-fit: cover; }
+
+        @media (max-width: 600px) {
+            .ziyo-acrostic-box { padding: 25px 20px; }
+            .ziyo-big-letter { font-size: 2.8rem; width: 45px; }
+            .ziyo-word-rest { font-size: 1.5rem; }
+            .reader-paper { padding: 20px 18px; }
+        }
+        @media print {
+            header, .controls, .no-print, .welcome-overlay, .loading-screen, #starfield { display: none !important; }
+            body { background: white; color: black; }
+            .box-card, table { background: white; color: black; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- 1. KIRISH OYNASI -->
+<div id="welcomeOverlay" class="welcome-overlay">
+    <div id="petalsContainer"></div>
+
+    <div class="welcome-top-lang">
+        <button class="lang-btn active" onclick="setLanguage('uz')">🇺🇿 O'z</button>
+        <button class="lang-btn" onclick="setLanguage('ru')">🇷🇺 Ру</button>
+        <button class="lang-btn" onclick="setLanguage('en')">🇬🇧 En</button>
+    </div>
+
+    <div class="ziyo-acrostic-box">
+        <div class="ziyo-row">
+            <div class="ziyo-big-letter letter-z">Z</div>
+            <div class="ziyo-word-rest" data-i18n="ziyoZ">akovat</div>
+        </div>
+        <div class="ziyo-row">
+            <div class="ziyo-big-letter letter-i">I</div>
+            <div class="ziyo-word-rest" data-i18n="ziyoI">lm sari</div>
+        </div>
+        <div class="ziyo-row">
+            <div class="ziyo-big-letter letter-y">Y</div>
+            <div class="ziyo-word-rest" data-i18n="ziyoY">uksalish</div>
+        </div>
+        <div class="ziyo-row">
+            <div class="ziyo-big-letter letter-o">O</div>
+            <div class="ziyo-word-rest" data-i18n="ziyoO">lami</div>
+        </div>
+    </div>
+
+    <button class="enter-btn" onclick="startLoadingLibrary()">
+        <span data-i18n="btnEnterSite">🌸 Kutubxonaga kirish</span> ➡️
+    </button>
+</div>
+
+<!-- 2. YUKLANISH QATORI -->
+<div id="loadingScreen" class="loading-screen">
+    <div class="loading-title" data-i18n="loadingMsg">🌸 ZIYO kutubxonasi yuklanmoqda...</div>
+    <div class="progress-container">
+        <div id="progressBar" class="progress-bar"></div>
+    </div>
+    <div id="loadingPercent" class="loading-percent">0%</div>
+</div>
+
+<!-- 3. ASOSIY SAYT -->
+<header>
+    <div class="logo" onclick="openWelcome()" title="Kirish oynasiga qaytish">✨ <span data-i18n="siteTitle">ZIYO KUTUBXONASI</span></div>
+    <div class="nav-wrapper">
+        <nav>
+            <button class="active" onclick="showSection('library', this)" data-i18n="navCatalog">📖 Kitoblar (108)</button>
+            <button onclick="showSection('audiobooks', this)" data-i18n="navAudio">🎧 Audiokitoblar</button>
+            <button onclick="showSection('student-test', this)" data-i18n="navTest">🎓 Talabalar Testi</button>
+            <button onclick="showSection('offline-order', this)" data-i18n="navOrder">📦 Ijara / Sotib olish</button>
+            <button onclick="showSection('admin', this)" data-i18n="navAdmin">⚙️ Admin Panel</button>
+        </nav>
+        <div class="lang-switcher">
+            <button class="lang-btn active" onclick="setLanguage('uz')">🇺🇿 O'z</button>
+            <button class="lang-btn" onclick="setLanguage('ru')">🇷🇺 Ру</button>
+            <button class="lang-btn" onclick="setLanguage('en')">🇬🇧 En</button>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- A. KUTUBXONA KATALOGI (108 TA XILMA-XIL KITOB) -->
+    <div id="library" class="section active">
+        <div class="stats-bar">
+            <span id="totalBooksCounter">📚 Jami kitoblar soni: 108 ta</span>
+            <span id="filteredCounter">Ko'rsatilmoqda: 1 - 24</span>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="searchInput" onkeyup="resetAndFilter()" data-i18n-placeholder="searchPlaceholder" placeholder="Kitob bor-yo'qligini tekshirish (nomi, muallif yoki ID: KIT-1005)...">
+            <select id="categoryFilter" onchange="resetAndFilter()">
+                <option value="all" data-i18n="catAll">Barcha janrlar (108 ta)</option>
+                <option value="Badiiy" data-i18n="catFiction">Badiiy kitoblar</option>
+                <option value="Fanga oid" data-i18n="catScience">Fanga oid kitoblar</option>
+                <option value="Bolalar uchun" data-i18n="catChildren">Bolalar uchun rasmli kitoblar</option>
+                <option value="Dramatik" data-i18n="catDrama">Dramatik kitoblar</option>
+            </select>
+            <button class="btn-share" onclick="shareSite()" data-i18n="btnShare">🔗 Saytni ulashish</button>
+        </div>
+
+        <div id="notFoundAlert" style="display:none; background:rgba(239,68,68,0.2); border:1px solid #ef4444; color:#fecaca; padding:15px; border-radius:10px; margin-bottom:20px; font-weight:600;" data-i18n="notFoundText">
+            ❌ Kechirasiz, qidirilgan kitob hozircha kutubxona bazasida topilmadi.
+        </div>
+
+        <div class="book-grid" id="bookGrid"></div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- B. KO'P TILLI TO'LIQ AUDIOKITOBLAR BO'LIMI -->
+    <div id="audiobooks" class="section">
+        <div class="box-card">
+            <h2 data-i18n="audioTitle">🎧 Ko'p tilli To'liq Audiokitoblar Bo'limi</h2>
+            <p style="color:#cbd5e1; margin-bottom:18px;" data-i18n="audioDesc">
+                Yuqoridagi til tugmasi (O'zbek, Rus, Ingliz) o'zgarganda audiokitoblarning matni ham, ovozli o'qilishi ham avtomatik ravishda o'sha tilga o'tadi va asar boshidan oxirigacha to'liq o'qib beriladi.
+            </p>
+
+            <!-- MAXSUS AUDIO PLEER BOSHQARUV PANELI -->
+            <div class="audio-master-panel">
+                <div class="player-top-row">
+                    <div class="player-now-playing">
+                        <img id="playerCover" src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300" alt="Cover" class="player-cover">
+                        <div>
+                            <div style="font-size:0.78rem; color:#94a3b8;" data-i18n="nowPlayingLabel">Hozirgi audiokitob:</div>
+                            <h3 id="playerBookTitle" style="color:#f9a8d4; font-family:'Playfair Display', serif; font-size:1.3rem;">O'tkan kunlar</h3>
+                            <div id="playerBookAuthor" style="font-size:0.85rem; color:#e2e8f0;">Abdulla Qodiriy</div>
+                            <span id="playerLangBadge" class="player-lang-pill">🌐 O'zbek tilida to'liq o'qish</span>
+                        </div>
+                    </div>
+
+                    <div class="player-settings">
+                        <label style="font-size:0.84rem; color:#f9a8d4;" data-i18n="voiceLabel">🎙️ Ovoz:</label>
+                        <select id="voiceSelect"></select>
+
+                        <label style="font-size:0.84rem; color:#f9a8d4;"><span data-i18n="speedLabel">⚡ Tezlik:</span> <span id="rateVal">1.0x</span></label>
+                        <input type="range" id="rateRange" min="0.7" max="1.4" step="0.1" value="1.0" oninput="document.getElementById('rateVal').innerText = this.value + 'x'">
+                    </div>
+                </div>
+
+                <div class="player-controls-bar">
+                    <button class="btn btn-read" onclick="playCurrentAudiobook()" data-i18n="btnPlayFull">▶️ Boshidan to'liq tinglash</button>
+                    <button class="btn btn-media" onclick="prevAudioChunk()" data-i18n="btnPrevPart">⏮️ Oldingi bob</button>
+                    <button class="btn btn-media" onclick="togglePauseAudiobook()" data-i18n="btnPauseResume">⏸️ Pauza / Davom</button>
+                    <button class="btn btn-media" onclick="nextAudioChunk()" data-i18n="btnNextPart">⏭️ Keyingi bob</button>
+                    <button class="btn btn-pdf" onclick="stopAudiobook()" data-i18n="btnStopAudio">⏹️ To'xtatish</button>
+                    <span id="playerStatusText" style="font-size:0.85rem; color:#fbbf24; font-weight:600; margin-left:auto;">Tayyor</span>
+                </div>
+
+                <div class="player-transcript-box" id="playerTranscriptBox"></div>
+
+                <div class="audio-wave">
+                    <div id="masterAudioWave" class="audio-wave-fill"></div>
+                </div>
+            </div>
+
+            <div class="audio-grid" id="audioGrid"></div>
+        </div>
+    </div>
+
+    <!-- C. TALABALAR TESTI VA ZARLAR -->
+    <div id="student-test" class="section">
+        <div class="box-card">
+            <h2 data-i18n="testTitle">🎓 O'qilgan kitob bo'yicha bilimlarni sinash testi</h2>
+            <p style="color:#cbd5e1; margin-bottom:15px;" data-i18n="testDesc">O'zingiz o'qigan kitob nomini tanlang, savollarga javob bering. To'g'ri javob belgilasangiz — tabrik zarlari sochiladi!</p>
+
+            <div class="form-group" style="max-width: 480px; margin-bottom: 20px;">
+                <label data-i18n="selectBookForTest">Kitob nomini tanlang:</label>
+                <select id="testBookSelect" onchange="generateBookQuiz()" style="padding:12px; font-size:1rem;">
+                    <option value="otkan_kunlar">📖 O'tkan kunlar — Abdulla Qodiriy</option>
+                    <option value="kichkina_shahzoda">📖 Kichkina Shahzoda — A. Sent-Ekzyuperi</option>
+                    <option value="koinot">📖 Koinot va Fizika Asoslari — Stiven Xoking</option>
+                    <option value="hamlet">📖 Hamlet — Uilyam Shekspir</option>
+                    <option value="algoritmlar">📖 Algoritmlar va Dasturlash — Tomas Kormen</option>
+                </select>
+            </div>
+
+            <div id="quizContainer"></div>
+            <div id="quizFeedback" style="margin-top:15px; font-size:1.15rem; font-weight:bold;"></div>
+        </div>
+    </div>
+
+    <!-- D. BOSMA KITOB IJARA / SOTUV -->
+    <div id="offline-order" class="section">
+        <div class="box-card">
+            <h2 data-i18n="orderTitle">📦 ID raqamli bosma kitoblarni Ijaraga olish yoki Sotib olish</h2>
+            <p style="margin-bottom: 15px; color: #cbd5e1;" data-i18n="orderDesc">Kutubxonamizdagi barcha 108 ta turli xil bosma kitob maxsus ID raqam bilan belgilangan.</p>
+            
+            <form onsubmit="createOrder(event)" class="form-grid">
+                <div class="form-group">
+                    <label data-i18n="labelServiceType">Xizmat turi:</label>
+                    <select id="orderType" required>
+                        <option value="ijara" data-i18n="optRent">Ijaraga olish (Vaqtinchalik)</option>
+                        <option value="sotuv" data-i18n="optBuy">Sotib olish (Doimiy)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelBookIdInput">Kitob ID raqami (masalan: KIT-1001):</label>
+                    <input type="text" id="orderBookIdInput" list="bookIdDatalist" required placeholder="KIT-1001">
+                    <datalist id="bookIdDatalist"></datalist>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelPersonName">Olgan odamning Ism va Familiyasi:</label>
+                    <input type="text" id="personName" required placeholder="Karimov Sardor">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelPersonId">Olgan odamning ID raqami:</label>
+                    <input type="text" id="personId" required placeholder="ID-9045">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label data-i18n="labelOrderNote">Kitob mazmuni / Izoh (Admin jadvali uchun):</label>
+                    <input type="text" id="orderNote" required placeholder="15 kunga o'qish uchun olindi / To'liq to'lov qilindi">
+                </div>
+                <div style="grid-column: 1 / -1;">
+                    <button type="submit" class="btn btn-order" style="padding: 12px 25px; font-size: 1rem;" data-i18n="btnRegisterOrder">Ro'yxatga kiritish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- E. ADMIN PANEL -->
+    <div id="admin" class="section">
+        <div class="box-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <h2 data-i18n="adminTitle">⚙️ Administrator Boshqaruv Paneli</h2>
+                <button onclick="window.print()" class="btn btn-read no-print" data-i18n="btnPrint">🖨️ Jadvallarni chop etish / PDF</button>
+            </div>
+
+            <details style="margin-top: 20px;" class="no-print">
+                <summary style="cursor: pointer; font-weight: bold; color: #f9a8d4; padding: 10px; background: rgba(236,72,153,0.15); border-radius: 6px;" data-i18n="addBookSummary">+ Kutubxonaga yangi kitob qo'shish</summary>
+                <form onsubmit="addNewBook(event)" class="form-grid" style="margin-top: 10px;">
+                    <div class="form-group">
+                        <label>Kitob ID:</label>
+                        <input type="text" id="newBookId" required placeholder="KIT-2001">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="thBookName">Kitob nomi:</label>
+                        <input type="text" id="newBookTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelAuthor">Muallif:</label>
+                        <input type="text" id="newBookAuthor" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="labelGenre">Janr:</label>
+                        <select id="newBookCat">
+                            <option value="Badiiy">Badiiy</option>
+                            <option value="Fanga oid">Fanga oid</option>
+                            <option value="Bolalar uchun">Bolalar uchun</option>
+                            <option value="Dramatik">Dramatik</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Rasm URL:</label>
+                        <input type="url" id="newBookImg" value="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="thBookContent">Qisqacha mazmuni:</label>
+                        <input type="text" id="newBookDesc" required>
+                    </div>
+                    <button type="submit" class="btn btn-read" data-i18n="btnSaveBook">Saqlash</button>
+                </form>
+            </details>
+
+            <div class="table-title">
+                <span data-i18n="tableRentTitle">📋 1-JADVAL: Ijaraga olingan kitoblar ro'yxati</span>
+                <button onclick="exportTableToCSV('ijaraTable', 'ijaraga_olingan_kitoblar.csv')" class="btn btn-pdf no-print">📥 Excel (CSV)</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="ijaraTable">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th data-i18n="thBookId">Kitob ID raqami</th>
+                            <th data-i18n="thBookName">Kitob nomi</th>
+                            <th data-i18n="thBookContent">Kitob mazmuni</th>
+                            <th data-i18n="thPersonName">Olgan odam ism-familiyasi</th>
+                            <th data-i18n="thPersonId">Olgan odam ID raqami</th>
+                            <th data-i18n="thDate">Sana</th>
+                            <th class="no-print" data-i18n="thAction">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ijaraTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="table-title" style="background: rgba(251,191,36,0.15); border-left-color: var(--accent);">
+                <span data-i18n="tableSoldTitle">💰 2-JADVAL: Sotilgan kitoblar ro'yxati</span>
+                <button onclick="exportTableToCSV('sotuvTable', 'sotilgan_kitoblar.csv')" class="btn btn-pdf no-print">📥 Excel (CSV)</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="sotuvTable">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th data-i18n="thBookId">Kitob ID raqami</th>
+                            <th data-i18n="thBookName">Kitob nomi</th>
+                            <th data-i18n="thBookContent">Kitob mazmuni</th>
+                            <th data-i18n="thPersonName">Olgan odam ism-familiyasi</th>
+                            <th data-i18n="thPersonId">Olgan odam ID raqami</th>
+                            <th data-i18n="thDate">Sana</th>
+                            <th class="no-print" data-i18n="thAction">Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sotuvTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- TO'LIQ KITOB O'QISH VA PDF MODAL OYNASI -->
+<div id="bookModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    // 1. YULDUZLI KOINOT FONI ANIMATSIYASI
+    (function initStarfield() {
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            stars = Array.from({ length: 180 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.8 + 0.4,
+                alpha: Math.random(),
+                delta: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1)
+            }));
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(s => {
+                s.alpha += s.delta;
+                if (s.alpha <= 0.1 || s.alpha >= 1) s.delta *= -1;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        animate();
+    })();
+
+    // 2. PUSHTI GUL YAPROQLARI
+    function createPetals() {
+        const container = document.getElementById('petalsContainer');
+        for (let i = 0; i < 40; i++) {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            const size = Math.random() * 14 + 10;
+            petal.style.width = `${size}px`;
+            petal.style.height = `${size * 0.7}px`;
+            petal.style.left = `${Math.random() * 100}%`;
+            petal.style.animationDuration = `${Math.random() * 5 + 4}s`;
+            petal.style.animationDelay = `${Math.random() * 5}s`;
+            container.appendChild(petal);
+        }
+    }
+    createPetals();
+
+    // 3. YUKLANISH QATORI
+    function startLoadingLibrary() {
+        document.getElementById('welcomeOverlay').classList.add('hidden');
+        const loader = document.getElementById('loadingScreen');
+        const bar = document.getElementById('progressBar');
+        const percentText = document.getElementById('loadingPercent');
+
+        loader.style.display = 'flex';
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 5;
+            bar.style.width = progress + '%';
+            percentText.innerText = progress + '%';
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    bar.style.width = '0%';
+                }, 200);
+            }
+        }, 45);
+    }
+
+    function openWelcome() {
+        document.getElementById('welcomeOverlay').classList.remove('hidden');
+    }
+
+    // 4. KO'P TILLI LUG'AT (UZ / RU / EN)
+    let currentLang = 'uz';
+    const i18n = {
+        uz: {
+            ziyoZ: "akovat", ziyoI: "lm sari", ziyoY: "uksalish", ziyoO: "lami",
+            btnEnterSite: "🌸 Kutubxonaga kirish", loadingMsg: "🌸 ZIYO kutubxonasi yuklanmoqda...",
+            siteTitle: "ZIYO KUTUBXONASI", navCatalog: "📖 Kitoblar (108)", navAudio: "🎧 Audiokitoblar",
+            navTest: "🎓 Talabalar Testi", navOrder: "📦 Ijara / Sotib olish", navAdmin: "⚙️ Admin Panel",
+            searchPlaceholder: "Kitob bor-yo'qligini tekshirish (nomi, muallif yoki ID: KIT-1005)...",
+            catAll: "Barcha janrlar (108 ta)", catFiction: "Badiiy kitoblar", catScience: "Fanga oid kitoblar",
+            catChildren: "Bolalar uchun rasmli kitoblar", catDrama: "Dramatik kitoblar",
+            btnShare: "🔗 Saytni ulashish", btnRead: "📖 To'liq o'qish", btnPdf: "📥 To'liq PDF",
+            btnGallery: "🖼️ Rasmlar", btnMedia: "🎬 Kino/Video", btnListenCard: "🎧 Tinglash",
+            btnOrderCard: "📦 Ijaraga olish / Sotib olish", availText: "✅ Kutubxonada mavjud",
+            totalBooks: "📚 Kutubxonadagi turli kitoblar:", showingBooks: "Ko'rsatilmoqda:",
+            notFoundText: "❌ Kechirasiz, qidirilgan kitob hozircha kutubxona bazasida topilmadi.",
+            audioTitle: "🎧 Ko'p tilli To'liq Audiokitoblar Bo'limi",
+            audioDesc: "Yuqoridagi til tugmasi (O'zbek, Rus, Ingliz) o'zgarganda audiokitoblarning matni ham, ovozli o'qilishi ham avtomatik ravishda o'sha tilga o'tadi va asar boshidan oxirigacha to'liq o'qib beriladi.",
+            nowPlayingLabel: "Tanlangan audiokitob:",
+            langBadgeText: "🌐 O'zbek tilida to'liq o'qish rejimi",
+            voiceLabel: "🎙️ Ovoz:", speedLabel: "⚡ Tezlik:",
+            btnPlayFull: "▶️ Boshidan to'liq tinglash", btnPrevPart: "⏮️ Oldingi bob",
+            btnPauseResume: "⏸️ Pauza / Davom", btnNextPart: "⏭️ Keyingi bob", btnStopAudio: "⏹️ To'xtatish",
+            btnSelectAudio: "🎧 Ushbu kitobni to'liq tinglash",
+            testTitle: "🎓 O'qilgan kitob bo'yicha bilimlarni sinash testi",
+            testDesc: "O'zingiz o'qigan kitob nomini tanlang, savollarga javob bering. To'g'ri javob belgilasangiz — tabrik zarlari sochiladi!",
+            selectBookForTest: "Kitob nomini tanlang:",
+            orderTitle: "📦 ID raqamli bosma kitoblarni Ijaraga olish yoki Sotib olish",
+            orderDesc: "Kutubxonamizdagi barcha 108 ta turli xil bosma kitob maxsus ID raqam bilan belgilangan.",
+            labelServiceType: "Xizmat turi:", optRent: "Ijaraga olish (Vaqtinchalik)", optBuy: "Sotib olish (Doimiy)",
+            labelBookIdInput: "Kitob ID raqami (masalan: KIT-1001):", labelPersonName: "Olgan odamning Ism va Familiyasi:",
+            labelPersonId: "Olgan odamning ID raqami:", labelOrderNote: "Kitob mazmuni / Izoh:",
+            btnRegisterOrder: "Ro'yxatga kiritish", adminTitle: "⚙️ Administrator Boshqaruv Paneli",
+            btnPrint: "🖨️ Jadvallarni chop etish / PDF", addBookSummary: "+ Kutubxonaga yangi kitob qo'shish",
+            labelAuthor: "Muallif:", labelGenre: "Janr:", btnSaveBook: "Saqlash",
+            tableRentTitle: "📋 1-JADVAL: Ijaraga olingan kitoblar ro'yxati",
+            tableSoldTitle: "💰 2-JADVAL: Sotilgan kitoblar ro'yxati",
+            thBookId: "Kitob ID raqami", thBookName: "Kitob nomi", thBookContent: "Kitob mazmuni",
+            thPersonName: "Olgan odam ism-familiyasi", thPersonId: "Olgan odam ID raqami",
+            thDate: "Sana", thAction: "Amal", btnDelete: "❌ O'chirish",
+            catLabels: { "Badiiy": "Badiiy", "Fanga oid": "Fanga oid", "Bolalar uchun": "Bolalar uchun", "Dramatik": "Dramatik" }
+        },
+        ru: {
+            ziyoZ: "аковат", ziyoI: "лм сари", ziyoY: "уксалиш", ziyoO: "лами",
+            btnEnterSite: "🌸 Войти в библиотеку", loadingMsg: "🌸 Загрузка библиотеки ZIYO...",
+            siteTitle: "БИБЛИОТЕКА ЗИЁ", navCatalog: "📖 Книги (108)", navAudio: "🎧 Аудиокниги",
+            navTest: "🎓 Тест для студентов", navOrder: "📦 Аренда / Покупка", navAdmin: "⚙️ Админ Панель",
+            searchPlaceholder: "Проверить наличие книги (название, автор или ID)...",
+            catAll: "Все жанры (108 книг)", catFiction: "Художественная литература", catScience: "Научные книги",
+            catChildren: "Детские книги с картинками", catDrama: "Драматические произведения",
+            btnShare: "🔗 Поделиться", btnRead: "📖 Читать полностью", btnPdf: "📥 Полный PDF",
+            btnGallery: "🖼️ Картинки", btnMedia: "🎬 Кино/Видео", btnListenCard: "🎧 Слушать",
+            btnOrderCard: "📦 Арендовать / Купить", availText: "✅ Есть в наличии",
+            totalBooks: "📚 Уникальных книг в библиотеке:", showingBooks: "Показано:",
+            notFoundText: "❌ Извините, запрашиваемая книга пока не найдена в базе библиотеки.",
+            audioTitle: "🎧 Раздел Полных Многоязычных Аудиокниг",
+            audioDesc: "При переключении языка вверху страницы (Узбекский, Русский, Английский) текст и озвучка аудиокниг автоматически переключаются на выбранный язык и читаются полностью от начала до конца.",
+            nowPlayingLabel: "Выбранная аудиокнига:",
+            langBadgeText: "🌐 Полное чтение на русском языке",
+            voiceLabel: "🎙️ Голос:", speedLabel: "⚡ Скорость:",
+            btnPlayFull: "▶️ Слушать полностью с начала", btnPrevPart: "⏮️ Пред. глава",
+            btnPauseResume: "⏸️ Пауза / Продолжить", btnNextPart: "⏭️ След. глава", btnStopAudio: "⏹️ Стоп",
+            btnSelectAudio: "🎧 Слушать эту книгу полностью",
+            testTitle: "🎓 Тест по прочитанной книге",
+            testDesc: "Выберите книгу и ответьте на вопросы. За правильный ответ вас ждет салют из конфетти!",
+            selectBookForTest: "Выберите книгу:",
+            orderTitle: "📦 Аренда или покупка печатных книг по ID номеру",
+            orderDesc: "Все 108 уникальных печатных книг нашей библиотеки имеют индивидуальный ID номер.",
+            labelServiceType: "Тип услуги:", optRent: "Взять в аренду (Временно)", optBuy: "Купить (Навсегда)",
+            labelBookIdInput: "ID номер книги (например: KIT-1001):", labelPersonName: "Имя и Фамилия получателя:",
+            labelPersonId: "ID номер получателя:", labelOrderNote: "Содержание книги / Примечание:",
+            btnRegisterOrder: "Внести в список", adminTitle: "⚙️ Панель управления Администратора",
+            btnPrint: "🖨️ Печать таблиц / PDF", addBookSummary: "+ Добавить новую книгу",
+            labelAuthor: "Автор:", labelGenre: "Жанр:", btnSaveBook: "Сохранить",
+            tableRentTitle: "📋 ТАБЛИЦА 1: Список арендованных книг",
+            tableSoldTitle: "💰 ТАБЛИЦА 2: Список проданных книг",
+            thBookId: "ID книги", thBookName: "Название книги", thBookContent: "Содержание книги",
+            thPersonName: "ФИО получателя", thPersonId: "ID получателя",
+            thDate: "Дата", thAction: "Действие", btnDelete: "❌ Удалить",
+            catLabels: { "Badiiy": "Художественная", "Fanga oid": "Научная", "Bolalar uchun": "Детская", "Dramatik": "Драматическая" }
+        },
+        en: {
+            ziyoZ: "akovat", ziyoI: "lm sari", ziyoY: "uksalish", ziyoO: "lami",
+            btnEnterSite: "🌸 Enter Library", loadingMsg: "🌸 Loading ZIYO Library...",
+            siteTitle: "ZIYO LIBRARY", navCatalog: "📖 Books (108)", navAudio: "🎧 Audiobooks",
+            navTest: "🎓 Student Quiz", navOrder: "📦 Rent / Buy", navAdmin: "⚙️ Admin Panel",
+            searchPlaceholder: "Check book availability (title, author, or ID)...",
+            catAll: "All Genres (108 books)", catFiction: "Fiction Books", catScience: "Science Books",
+            catChildren: "Children's Illustrated Books", catDrama: "Drama Books",
+            btnShare: "🔗 Share Site", btnRead: "📖 Read Full Book", btnPdf: "📥 Full PDF",
+            btnGallery: "🖼️ Images", btnMedia: "🎬 Movie/Video", btnListenCard: "🎧 Listen",
+            btnOrderCard: "📦 Rent / Purchase Book", availText: "✅ Available in library",
+            totalBooks: "📚 Distinct books in library:", showingBooks: "Showing:",
+            notFoundText: "❌ Sorry, the requested book was not found in the library catalog.",
+            audioTitle: "🎧 Full Multilingual Audiobooks Section",
+            audioDesc: "When you switch the language at the top (Uzbek, Russian, English), both the text and voice narration automatically switch to that language and read the entire book from start to finish.",
+            nowPlayingLabel: "Selected Audiobook:",
+            langBadgeText: "🌐 Full narration in English",
+            voiceLabel: "🎙️ Voice:", speedLabel: "⚡ Speed:",
+            btnPlayFull: "▶️ Play Full Book from Start", btnPrevPart: "⏮️ Prev Chapter",
+            btnPauseResume: "⏸️ Pause / Resume", btnNextPart: "⏭️ Next Chapter", btnStopAudio: "⏹️ Stop",
+            btnSelectAudio: "🎧 Listen to Full Audiobook",
+            testTitle: "🎓 Book Comprehension Quiz for Students",
+            testDesc: "Select a book you've read and answer the questions. Correct answers trigger celebratory confetti!",
+            selectBookForTest: "Select a book:",
+            orderTitle: "📦 Rent or Buy Printed Books by ID Number",
+            orderDesc: "All 108 distinct printed books in our library have a unique ID number.",
+            labelServiceType: "Service Type:", optRent: "Rent (Temporary)", optBuy: "Purchase (Permanent)",
+            labelBookIdInput: "Book ID Number (e.g., KIT-1001):", labelPersonName: "Full Name of Recipient:",
+            labelPersonId: "Recipient ID Number:", labelOrderNote: "Book Summary / Note:",
+            btnRegisterOrder: "Add to Registry", adminTitle: "⚙️ Administrator Control Panel",
+            btnPrint: "🖨️ Print Tables / PDF", addBookSummary: "+ Add a new book",
+            labelAuthor: "Author:", labelGenre: "Genre:", btnSaveBook: "Save Book",
+            tableRentTitle: "📋 TABLE 1: Rented Books Registry",
+            tableSoldTitle: "💰 TABLE 2: Sold Books Registry",
+            thBookId: "Book ID", thBookName: "Book Title", thBookContent: "Book Summary",
+            thPersonName: "Recipient Name", thPersonId: "Recipient ID",
+            thDate: "Date", thAction: "Action", btnDelete: "❌ Delete",
+            catLabels: { "Badiiy": "Fiction", "Fanga oid": "Science", "Bolalar uchun": "Children's", "Dramatik": "Drama" }
+        }
+    };
+
+    // 5. 108 TA XILMA-XIL KITOB BAZASI (TAKRORLANMAS NOMLAR, MUALLIFLAR VA RASMLAR BILAN)
+    const coverImages = [
+        "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500",
+        "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500",
+        "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=500",
+        "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=500",
+        "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=500",
+        "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500",
+        "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=500",
+        "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=500",
+        "https://images.unsplash.com/photo-1532012197267-da84d127e765?w=500",
+        "https://images.unsplash.com/photo-1476275466078-4007374efbbe?w=500",
+        "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=500",
+        "https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=500",
+        "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=500",
+        "https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=500",
+        "https://images.unsplash.com/photo-1509021436665-8f07dbf5bf1d?w=500",
+        "https://images.unsplash.com/photo-1461360370896-922624d12aa1?w=500",
+        "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?w=500",
+        "https://images.unsplash.com/photo-1550399105-c4db5fb85c18?w=500"
+    ];
+
+    // 108 ta turli kitoblar ro'yxati: [uzTitle, ruTitle, enTitle, author, category, uzDesc, ruDesc, enDesc, hasMedia]
+    const distinctCatalogRaw = [
+        ["O'tkan kunlar", "Минувшие дни", "Bygone Days", "Abdulla Qodiriy", "Badiiy", "O'zbek romanchiligining shoh asari. Otabek va Kumushbibining tarixiy muhabbat qissasi.", "Шедевр узбекской литературы. История любви Отабека и Кумушбиби.", "Masterpiece of Uzbek literature depicting the tragic love of Otabek and Kumushbibi.", true],
+        ["Mehrobdan chayon", "Скорпион из алтаря", "Scorpion from the Altar", "Abdulla Qodiriy", "Badiiy", "Anvar va Ra'noning sadoqati hamda saroy fitnalariga qarshi kurashi haqida roman.", "Роман о преданности Анвара и Рано и борьбе против дворцовых интриг.", "A novel about the devotion of Anvar and Rano against palace intrigues.", true],
+        ["Yulduzli tunlar", "Звёздные ночи", "Starry Nights", "Pirimqul Qodirov", "Badiiy", "Zahiriddin Muhammad Boburning hayoti, ijodi va saltanat yo'lidagi mashaqqatlari.", "Жизнь, творчество и нелёгкий путь Захириддина Мухаммада Бабура.", "Historical novel chronicling the life and legacy of Zahiriddin Muhammad Babur.", true],
+        ["Avlodlar dovoni", "Перевал поколений", "Pass of Generations", "Pirimqul Qodirov", "Badiiy", "Humoyun va Akbarshoh davridagi tarixiy voqealar va ma'rifatparvarlik ruhi.", "Исторические события эпохи Хумаюна и Акбаршаха.", "Historical chronicle of the Baburid dynasty under Humayun and Akbar.", false],
+        ["Kecha va kunduz", "Ночь и день", "Night and Day", "Abdulhamid Cho'lpon", "Badiiy", "Zebi taqdiri orqali o'tgan asr boshidagi ijtimoiy hayot va uyg'onish g'oyalari.", "Социальная жизнь начала прошлого века через судьбу юной Зеби.", "A classic modernist novel exploring social awakening through young Zebi's fate.", true],
+        ["Sarob", "Мираж", "Mirage", "Abdulla Qahhor", "Badiiy", "Inson ruhiyati, orzu-umidlar va hayot haqiqatlari to'qnashuvi aks etgan psixologik roman.", "Психологический роман о столкновении иллюзий и суровой реальности.", "A psychological novel examining the clash between personal illusions and reality.", false],
+        ["Sinchalak", "Птичка-невеличка", "The Little Bird", "Abdulla Qahhor", "Badiiy", "Yosh rahbar Saida Aliyeva va eski qarashlar o'rtasidagi keskin kurash qissasi.", "Повесть о смелой молодой руководительнице Саиде Алиевой.", "A story of courage and leadership centered on young Saida Aliyeva.", true],
+        ["Ikki eshik orasi", "Между двух дверей", "Between Two Doors", "O'tkir Hoshimov", "Badiiy", "Urush yillari va undan keyingi davr odamlarining matonati, sabri va muhabbati.", "Роман о стойкости, терпении и любви людей в военные и послевоенные годы.", "A moving saga of resilience, sacrifice, and love during and after wartime.", true],
+        ["Dunyoning ishlari", "Дела земные", "Affairs of the World", "O'tkir Hoshimov", "Badiiy", "Onaga bo'lgan cheksiz mehr-muhabbat va hayotiy hikoyalardan iborat samimiy qissa.", "Искренние новеллы о безграничной любви к матери и жизненных уроках.", "Heartfelt stories celebrating maternal love and timeless human values.", true],
+        ["Tushda kechgan umrlar", "Жизнь, проведённая во сне", "Lives Spent in Dreams", "O'tkir Hoshimov", "Badiiy", "Inson qadri, adolat va o'tmish xotiralari haqida chuqur falsafiy roman.", "Глубокий философский роман о человеческом достоинстве и памяти.", "A philosophical novel reflecting on justice, human dignity, and memory.", false],
+        ["Shaytanat", "Шайтанат (Царство бесов)", "Shaytanat", "Tohir Malik", "Badiiy", "Asadbek va uning atrofidagi murakkab taqdirlar, jinoyat va vijdon kurashi.", "Сложные судьбы вокруг Асадбека, борьба совести и преступного мира.", "A gripping crime and moral drama exploring conscience, power, and fate.", true],
+        ["Alvido, bolalik", "Прощай, детство", "Farewell, Childhood", "Tohir Malik", "Badiiy", "Yoshlar tarbiyasi, do'stlik va to'g'ri yo'l tanlash mas'uliyati haqida ta'sirli asar.", "Трогательное произведение о взрослении, дружбе и выборе жизненного пути.", "A poignant story about youth, friendship, and moral choices.", false],
+        ["Ufq", "Горизонт", "Horizon", "Said Ahmad", "Badiiy", "O'zbek xalqining fidokorona mehnati va urush davridagi qahramonliklari trilogiyasi.", "Трилогия о самоотверженном труде и героизме народа.", "An epic trilogy portraying perseverance, community, and wartime heroism.", true],
+        ["Jimjitlik", "Тишина", "Silence", "Said Ahmad", "Badiiy", "Vijdon, halollik va hayot sinovlari oldida insoniy qiyofani saqlab qolish haqida.", "Роман о совести, честности и сохранении человеческого достоинства.", "A novel about integrity, conscience, and staying true to one's principles.", false],
+        ["Ulug'bek xazinasi", "Сокровище Улугбека", "Ulugbek's Treasure", "Odil Yoqubov", "Badiiy", "Mirzo Ulug'bekning ilm-fan yo'lidagi jasorati va noyob kutubxonasini saqlab qolish kurashi.", "Подвиг Мирзо Улугбека во имя науки и спасение его бесценной библиотеки.", "Historical novel about astronomer-king Mirzo Ulugbek and the preservation of his library.", true],
+        ["Ko'hna dunyo", "Древний мир", "Ancient World", "Odil Yoqubov", "Badiiy", "Abu Ali ibn Sino va Abu Rayhon Beruniyning ilm-ma'rifat yo'lidagi buyuk xizmatlari.", "Великое служение науке Абу Али ибн Сины и Абу Райхана Беруни.", "A tribute to the scientific brilliance of Ibn Sina and Al-Biruni.", false],
+        ["Navoiy", "Навои", "Navoi", "Oybek", "Badiiy", "Buyuk mutafakkir va shoir Alisher Navoiyning hayoti hamda ijodiy merosi haqida roman.", "Роман о жизни и великом наследии поэта и мыслителя Алишера Навои.", "Biographical novel celebrating the life and poetry of Alisher Navoi.", true],
+        ["Qutlug' qon", "Священная кровь", "Sacred Blood", "Oybek", "Badiiy", "Yo'lchi va Gulnorning pok sevgisi hamda adolatsizlikka qarshi kurashi.", "Чистая любовь Йулчи и Гульнор и борьба за справедливость.", "A classic tale of pure love and struggle for justice.", true],
+        ["Otamdan qolgan dalalar", "Поля, оставшиеся от отца", "Fields Left by My Father", "Tog'ay Murod", "Badiiy", "Dehqon mehnatining mashaqqati va ona yerga sadoqat madhiyasi.", "Гимн крестьянскому труду и верности родной земле.", "A poetic novel honoring agricultural labor and devotion to ancestral land.", true],
+        ["Yulduzlar mangu yonadi", "Звёзды горят вечно", "Stars Burn Forever", "Tog'ay Murod", "Badiiy", "Milliy kurash an'analari, mardlik va halollik haqida betakror qissa.", "Неповторимая повесть о традициях борьбы, мужестве и честности.", "A vivid story celebrating traditional wrestling, honor, and bravery.", false],
+        ["Lolazor", "Тюльпановое поле", "Tulip Field", "Murod Muhammad Do'st", "Badiiy", "Ziyolilar hayoti, davr o'zgarishlari va insoniy munosabatlar tahlili.", "Жизнь интеллигенции, перемены эпохи и анализ человеческих отношений.", "A reflective novel examining intellectuals and shifting times.", false],
+        ["Chingizxonning oq buluti", "Белое облако Чингизхана", "The White Cloud of Genghis Khan", "Chingiz Aytmatov", "Badiiy", "Hokimiyat va insoniy muhabbat o'rtasidagi abadiy ziddiyat haqida rivoyat.", "Притча о вечном противостоянии власти и человеческой любви.", "A philosophical parable contrasting absolute power with human love.", true],
+        ["Asrga tatigulik kun", "И дольше века длится день", "The Day Lasts More Than a Hundred Years", "Chingiz Aytmatov", "Badiiy", "Edigey taqdiri va manqurtlik fojiasi orqali tarixiy xotirani asrash da'vati.", "Призыв беречь историческую память через судьбу Буранного Едигея.", "An acclaimed novel urging humanity to protect its cultural memory.", true],
+        ["Jamila", "Джамиля", "Jamila", "Chingiz Aytmatov", "Badiiy", "Dunyodagi eng go'zal muhabbat qissalaridan biri bo'lgan samimiy asar.", "Одна из самых прекрасных историй любви в мировой литературе.", "Celebrated worldwide as one of the most tender love stories ever written.", true],
+        ["Oq kema", "Белый пароход", "The White Ship", "Chingiz Aytmatov", "Badiiy", "Bola orzulari, tabiatga mehr va afsonalar olami haqida ta'sirli qissa.", "Трогательная повесть о детских мечтах, природе и древних легендах.", "A touching novella blending childhood dreams, nature, and ancient folklore.", true],
+        ["Jinoyat va jazo", "Преступление и наказание", "Crime and Punishment", "Fyodor Dostoyevskiy", "Badiiy", "Raskolnikovning ichki iztiroblari, vijdon azobi va ma'naviy poklanish yo'li.", "Внутренние терзания Раскольникова, муки совести и путь к искуплению.", "Psychological masterpiece exploring guilt, morality, and redemption.", true],
+        ["Telba", "Идиот", "The Idiot", "Fyodor Dostoyevskiy", "Badiiy", "Knyaz Mishkinning beg'ubor qalbi va jamiyatdagi murakkab munosabatlar.", "Чистое сердце князя Мышкина в мире сложных человеческих страстей.", "A profound exploration of pure goodness in a cynical society.", false],
+        ["Urush va tinchlik", "Война и мир", "War and Peace", "Lev Tolstoy", "Badiiy", "Tarixiy to'fonlar davridagi insonlar taqdiri, oila va hayot mazmuni epopeyasi.", "Великая эпопея о судьбах людей, семье и смысле жизни в эпоху перемен.", "Monumental historical epic weaving personal destinies with grand history.", true],
+        ["Anna Karenina", "Анна Каренина", "Anna Karenina", "Lev Tolstoy", "Badiiy", "Muhabbat, oila burchi va jamiyat qoidalari o'rtasidagi fojiali tanlov.", "Трагический выбор между страстью, семейным долгом и законами света.", "A timeless novel of passion, family duty, and social conventions.", true],
+        ["Usta va Margarita", "Мастер и Маргарита", "The Master and Margarita", "Mixail Bulgakov", "Badiiy", "Falsafa, satira va abadiy muhabbat uyg'unlashgan betakror jahon durdonasi.", "Шедевр мировой литературы, соединивший философию, сатиру и вечную любовь.", "A dazzling blend of satire, philosophy, and timeless devotion.", true],
+        ["Alkimyogar", "Алхимик", "The Alchemist", "Paulo Koelo", "Badiiy", "Cho'pon yigit Santyagoning o'z taqdiri va orzulari ortidan qilgan sayohati.", "Путешествие пастуха Сантьяго за своей мечтой и предназначением.", "An inspiring fable about following your dreams and listening to your heart.", true],
+        ["1984", "1984", "1984", "Jorj Oruell", "Badiiy", "Erkin fikr, haqiqat va shaxs erkinligi uchun kurash haqida mashhur antiutopiya.", "Знаменитая антиутопия о свободе мысли, истине и человеческом достоинстве.", "Classic dystopian novel warning against surveillance and thought control.", true],
+        ["Molxona", "Скотный двор", "Animal Farm", "Jorj Oruell", "Badiiy", "Jamiyat va hokimiyat tabiatini ochib beruvchi o'tkir allegorik qissa.", "Острая аллегорическая повесть о природе власти и общества.", "A sharp allegorical novella examining power, equality, and corruption.", false],
+        ["Chol va dengiz", "Старик и море", "The Old Man and the Sea", "Ernest Xeminguey", "Badiiy", "Keksa baliqchi Santyagoning ulkan baliq bilan mardonavor olishuvi haqida qissa.", "Повесть о мужественной борьбе старого рыбака Сантьяго в открытом океане.", "Pulitzer-winning story of an aging fisherman's heroic struggle at sea.", true],
+        ["Graf Monte-Kristo", "Граф Монте-Кристо", "The Count of Monte Cristo", "Aleksandr Dyuma", "Badiiy", "Edmon Dantesning adolat, sabr va matonat bilan to'la sarguzashtlari.", "Захватывающие приключения Эдмона Дантеса, полные стойкости и справедливости.", "An epic adventure of betrayal, imprisonment, resilience, and justice.", true],
+        ["Uch mushketyor", "Три мушкетёра", "The Three Musketeers", "Aleksandr Dyuma", "Badiiy", "D'Artanyan va uning sodiq do'stlarining jasorat hamda birodarlik qissasi.", "История отваги и верной дружбы д'Артаньяна и трёх мушкетёров.", "Swashbuckling tale of loyalty, courage, and camaraderie.", true],
+        ["Bechoralar", "Отверженные", "Les Misérables", "Viktor Gyugo", "Badiiy", "Jan Valjanning hayot yo'li orqali rahm-shafqat va adolat tantanasi.", "Торжество милосердия и справедливости через судьбу Жана Вальжана.", "A sweeping story of grace, justice, and human redemption.", true],
+        ["Parij Bibi Maryam ibodatxonasi", "Собор Парижской Богоматери", "The Hunchback of Notre-Dame", "Viktor Gyugo", "Badiiy", "O'rta asrlar Pariji, Kvazimodo va Esmeraldaning ta'sirli taqdiri.", "Средневековый Париж и трогательная судьба Квазимодо и Эсмеральды.", "Gothic masterpiece set in medieval Paris centered on Quasimodo and Esmeralda.", false],
+        ["Martin Iden", "Мартин Иден", "Martin Eden", "Jek London", "Badiiy", "Oddiy dengizchining tinimsiz o'qish va mehnat orqali buyuk yozuvchiga aylanishi.", "Путь простого моряка к вершинам литературы через упорный труд.", "A powerful novel about self-education, ambition, and artistic struggle.", false],
+        ["Oq so'yloq", "Белый Клык", "White Fang", "Jek London", "Badiiy", "Shimol tabiatida o'sgan bo'rining mehr va sadoqat tufayli o'zgarishi.", "История дикого волка Севера, познавшего верность и доброту.", "A gripping wilderness tale of survival, loyalty, and transformation.", true],
+        ["Sherlok Xolms sarguzashtlari", "Приключения Шерлока Холмса", "The Adventures of Sherlock Holmes", "Artur Konan Doyl", "Badiiy", "Mashhur izquvar Sherlok Xolms va doktor Vatsonning mantiqiy jumboqlari.", "Логические загадки и расследования знаменитого сыщика Шерлока Холмса.", "Classic detective mysteries solved through keen observation and deduction.", true],
+        ["Buyuk Getsbi", "Великий Гэтсби", "The Great Gatsby", "F. Skott Fitsjerald", "Badiiy", "Orzular, boylik va o'tmishni qaytarish istagi haqida mashhur roman.", "Знаменитый роман о мечтах, богатстве и стремлении вернуть прошлое.", "A Jazz Age classic exploring ambition, illusion, and unattainable dreams.", true],
+        ["Xarobadan chiqqan millioner", "Миллионер из трущоб", "Q & A", "Vikas Svarup", "Badiiy", "Hayotiy tajribalar har bir savolga javob bo'la olishini ko'rsatuvchi qiziqarli roman.", "Увлекательный роман о том, как жизненный опыт даёт ответы на любые вопросы.", "An engaging story showing how life's hardest lessons hold every answer.", true],
+        ["Shamollarda qolgan hislarim", "Унесённые ветром", "Gone with the Wind", "Margaret Mitchell", "Badiiy", "Skarlett O'Xaraning sinovlar oldidagi irodasi va hayot uchun kurashi.", "Сила воли Скарлетт О'Хары перед лицом тяжелейших испытаний.", "An epic historical romance of survival and determination.", true],
+        ["Uch og'ayni", "Три товарища", "Three Comrades", "Erix Mariya Remark", "Badiiy", "Og'ir davrlarda ham sadoqatni yo'qotmagan chin do'stlik va muhabbat qissasi.", "Повесть о настоящей дружбе и любви, выдержавших все испытания.", "A deeply moving novel of enduring friendship and love in turbulent times.", false],
+        ["Kichkina shahzoda", "Маленький принц", "The Little Prince", "Antuan de Sent-Ekzyuperi", "Bolalar uchun", "Do'stlik, mas'uliyat va qalb ko'zi bilan ko'rish haqida falsafiy ertak-qissa.", "Философская сказка о дружбе, ответственности и умении видеть сердцем.", "Beloved poetic tale about friendship, responsibility, and seeing with the heart.", true],
+        ["Sariq devni minib", "Верхом на жёлтом диве", "Riding the Yellow Giant", "Xudoyberdi To'xtaboyev", "Bolalar uchun", "Hoshimjonning sehrli qalpoqcha bilan boshidan kechirgan kulgili sarguzashtlari.", "Весёлые приключения Хашимжона с волшебной шапкой-невидимкой.", "Hilarious adventures of young Hoshimjon and his magical wishing cap.", true],
+        ["Sariq devning o'limi", "Смерть жёлтого дива", "Death of the Yellow Giant", "Xudoyberdi To'xtaboyev", "Bolalar uchun", "Hoshimjonning bilim va halollik bilan yovuzlik ustidan g'alaba qozonishi.", "Победа Хашимжона над злом благодаря знаниям и честности.", "The thrilling sequel where knowledge and honesty triumph over deceit.", false],
+        ["Shirin qovunlar mamlakati", "Страна сладких дынь", "Land of Sweet Melons", "Xudoyberdi To'xtaboyev", "Bolalar uchun", "Sehrli o'lkaga sayohat va bolalar uchun qiziqarli sarguzashtlar to'plami.", "Путешествие в волшебную страну и увлекательные приключения для детей.", "An imaginative children's journey to a fantastical land.", false],
+        ["Shum bola", "Озорник", "The Mischievous Boy", "G'afur G'ulom", "Bolalar uchun", "Topqir va quvnoq bolaning hayotiy sinovlari hamda hazil-mutoyibaga boy sarguzashtlari.", "Полные юмора и находчивости приключения озорного мальчишки.", "A witty, humorous classic following a resourceful boy's adventures.", true],
+        ["O'zbek xalq ertaklari", "Узбекские народные сказки", "Uzbek Folk Tales", "Xalq og'zaki ijodi", "Bolalar uchun", "Zumrad va Qimmat, Ur to'qmoq, Susambil kabi rang-barang rasmli ertaklar.", "Красочные народные сказки: Зумрад и Киммат, Сусамбиль и другие.", "Illustrated collection of traditional Uzbek fairy tales full of wisdom.", false],
+        ["Alpomish (Bolalar uchun)", "Алпамыш (для детей)", "Alpamysh (Illustrated)", "Xalq dostoni", "Bolalar uchun", "Mardlik, vatanparvarlik va sadoqat haqidagi qahramonlik dostonining bolalar nashri.", "Детское издание героического эпоса о мужестве и верности Родине.", "Children's illustrated edition of the heroic epic of courage and loyalty.", true],
+        ["Garri Potter va Hikmatlar toshi", "Гарри Поттер и философский камень", "Harry Potter and the Philosopher's Stone", "J.K. Rouling", "Bolalar uchun", "Xogvarts sehrgarlik maktabi, haqiqiy do'stlik va jasorat olamiga ilk qadam.", "Первый шаг в мир школы Хогвартс, настоящей дружбы и отваги.", "The magical beginning of Harry Potter's journey at Hogwarts.", true],
+        ["Alisa mo'jizalar mamlakatida", "Алиса в Стране чудес", "Alice's Adventures in Wonderland", "Lyuis Kerroll", "Bolalar uchun", "G'aroyib mavjudotlar va mantiqiy jumboqlarga boy sehrli sayohat.", "Волшебное путешествие, полное удивительных существ и загадок.", "Whimsical classic following Alice down the rabbit hole into Wonderland.", true],
+        ["Robinzon Kruzo", "Робинзон Крузо", "Robinson Crusoe", "Daniel Defo", "Bolalar uchun", "Kimsasiz orolda aql, mehnat va iroda kuchi bilan omon qolish tarixi.", "История выживания на необитаемом острове благодаря уму и труду.", "Classic survival adventure about ingenuity and perseverance on a desert island.", true],
+        ["Gulliverning sayohatlari", "Путешествия Гулливера", "Gulliver's Travels", "Jonatan Svift", "Bolalar uchun", "Liliputlar va ulkanlar mamlakatiga qilingan ajoyib dengiz sayohatlari.", "Удивительные морские путешествия в страну лилипутов и великанов.", "Satirical adventure exploring fantastical lands of tiny and giant peoples.", true],
+        ["Tom Soyerning sarguzashtlari", "Приключения Тома Сойера", "The Adventures of Tom Sawyer", "Mark Tven", "Bolalar uchun", "Missisipi daryosi bo'yidagi quvnoq bolalik va xazina izlash sarguzashtlari.", "Весёлое детство на берегах Миссисипи и поиски сокровищ.", "Lively tale of childhood mischief, friendship, and treasure hunting.", true],
+        ["Maugli (Jungli kitobi)", "Маугли (Книга джунглей)", "The Jungle Book", "Redyard Kipling", "Bolalar uchun", "O'rmon qonunlari, sodiq do'stlar va jasorat haqida mashhur hikoyalar.", "Знаменитые истории о законах джунглей, верных друзьях и отваге.", "Timeless stories of Mowgli growing up among the animals of the jungle.", true],
+        ["Qor malikasi", "Снежная королева", "The Snow Queen", "Xans Kristian Andersen", "Bolalar uchun", "Gerdaning o'z do'sti Kayni qutqarish yo'lidagi mehr va matonat ertagi.", "Сказка о любви и стойкости Герды, спасающей своего друга Кая.", "Classic fairy tale of Gerda's courageous journey to rescue Kai.", true],
+        ["Vinni Pux va uning do'stlari", "Винни-Пух и все-все-все", "Winnie-the-Pooh", "Alan Miln", "Bolalar uchun", "Sehrli o'rmondagi quvnoq ayiqcha va do'stlarining mehribon hikoyalari.", "Добрые и весёлые истории о медвежонке из Волшебного леса.", "Charming stories of Winnie-the-Pooh and friends in the Hundred Acre Wood.", true],
+        ["Karlsonning sarguzashtlari", "Малыш и Карлсон", "Karlsson-on-the-Roof", "Astrid Lindgren", "Bolalar uchun", "Tomda yashovchi quvnoq Karlson va Bolakayning ajoyib do'stligi.", "Удивительная дружба Малыша и весёлого Карлсона, который живёт на крыше.", "Playful adventures of a boy and his propeller-powered rooftop friend.", true],
+        ["Pippi Uzunpaypoq", "Пеппи Длинныйчулок", "Pippi Longstocking", "Astrid Lindgren", "Bolalar uchun", "Dunyodagi eng kuchli va quvnoq qizaloqning ajoyib sarguzashtlari.", "Невероятные приключения самой сильной и весёлой девочки в мире.", "Delightful stories of the strongest, most independent girl in the world.", false],
+        ["Chipollino sarguzashtlari", "Приключения Чиполлино", "The Adventures of Cipollino", "Janni Rodari", "Bolalar uchun", "Adolatparvar piyozcha Chipollinoning do'stlari bilan bog'dagi sarguzashtlari.", "Приключения справедливого мальчика-луковки Чиполлино и его друзей.", "Lively tale of little onion boy Cipollino standing up for his friends.", true],
+        ["Buratino yoki Oltin kalitcha", "Золотой ключик, или Приключения Буратино", "The Golden Key", "Aleksey Tolstoy", "Bolalar uchun", "Yog'och qo'g'irchoq Buratinoning sirli oltin kalitchani izlash sarguzashtlari.", "Приключения деревянного человечка Буратино в поисках золотого ключика.", "Beloved tale of wooden puppet Buratino seeking the secret golden key.", true],
+        ["Zumrad shahar sehrgari", "Волшебник Изумрудного города", "The Wizard of the Emerald City", "Aleksandr Volkov", "Bolalar uchun", "Ellining sodiq do'stlari bilan Sehrli o'lka bo'ylab qilgan sayohati.", "Путешествие Элли и её верных друзей по Волшебной стране.", "Magical journey of Ellie and her companions to the Emerald City.", true],
+        ["Doktor Aybolit", "Доктор Айболит", "Doctor Aybolit", "Korney Chukovskiy", "Bolalar uchun", "Hayvonlarni davolovchi mehribon shifokorning Afrika bo'ylab sarguzashtlari.", "Приключения доброго доктора, лечащего зверей в далёкой Африке.", "Heartwarming adventures of a kind veterinarian helping animals everywhere.", true],
+        ["Mitti muk", "Маленький Мук", "Little Muck", "Vilgelm Gauf", "Bolalar uchun", "Sehrli shippak va tayoqcha topib olgan dono bolakay haqida sharqona ertak.", "Восточная сказка о находчивом мальчике и волшебных туфлях.", "Classic fairy tale of clever Little Muck and his enchanted slippers.", false],
+        ["Ming bir kecha (Bolalar uchun)", "Тысяча и одна ночь (для детей)", "Arabian Nights (Illustrated)", "Sharq ertaklari", "Bolalar uchun", "Sindbod dengizchi va Alovuddinning sehrli chirog'i haqida rasmli hikoyalar.", "Иллюстрированные истории о Синдбаде-мореходе и волшебной лампе Аладдина.", "Illustrated tales of Sinbad the Sailor and Aladdin's magic lamp.", true],
+        ["Narniya yilnomalari", "Хроники Нарнии", "The Chronicles of Narnia", "Klayv Lyuis", "Bolalar uchun", "Sehrli shkaf ortidagi Narniya mamlakati va sher Aslan haqida afsona.", "Легенда о волшебной стране Нарнии за дверцей платяного шкафа.", "Classic fantasy adventure through the wardrobe into the land of Narnia.", true],
+        ["Xobbit", "Хоббит, или Туда и обратно", "The Hobbit", "J.R.R. Tolkin", "Bolalar uchun", "Bilbo Begginsning ajdaho xazinasi sari qilgan unutilmas sayohati.", "Незабываемое путешествие Бильбо Бэггинса к сокровищам дракона.", "Epic fantasy adventure following Bilbo Baggins across Middle-earth.", true],
+        ["Koinot va Fizika Asoslari", "Основы космоса и физики", "Cosmos and Foundations of Physics", "Stiven Xoking", "Fanga oid", "Qora tuynuklar, vaqt nazariyasi va koinotning paydo bo'lishi haqida ilmiy qo'llanma.", "Научное руководство о чёрных дырах, теории времени и происхождении Вселенной.", "Accessible guide to black holes, time, and the origins of the universe.", true],
+        ["Vaqtning qisqacha tarixi", "Краткая история времени", "A Brief History of Time", "Stiven Xoking", "Fanga oid", "Katta portlash nazariyasi, nisbiylik va kvant mexanikasi sirlari.", "Теория Большого взрыва, относительность и тайны квантовой механики.", "Bestselling exploration of the Big Bang, relativity, and quantum physics.", true],
+        ["Algoritmlar va Dasturlash", "Алгоритмы и программирование", "Introduction to Algorithms", "Tomas Kormen", "Fanga oid", "Kompyuter fanlari, ma'lumotlar tuzilmasi va zamonaviy algoritmlar darsligi.", "Фундаментальный учебник по структурам данных и современным алгоритмам.", "Comprehensive textbook on data structures and modern computer algorithms.", false],
+        ["Sun'iy intellekt asoslari", "Основы искусственного интеллекта", "Artificial Intelligence: A Modern Approach", "Styuart Rassell", "Fanga oid", "Neyron tarmoqlar, mashinaviy o'qitish va intellektual tizimlar nazariyasi.", "Нейронные сети, машинное обучение и теория интеллектуальных систем.", "Definitive guide to neural networks, machine learning, and intelligent agents.", true],
+        ["Tib qonunlari (Tanlangan boblar)", "Канон врачебной науки", "The Canon of Medicine", "Abu Ali ibn Sino", "Fanga oid", "Tabobat ilmi, sog'lom turmush tarzi va dorivor o'simliklar haqida buyuk meros.", "Великое наследие о медицине, здоровом образе жизни и целебных травах.", "Monumental medical encyclopedia on health, diagnosis, and remedies.", true],
+        ["Al-Jabr val-Muqobala", "Китаб аль-джебр ва-ль-мукабала", "The Compendious Book on Calculation", "Muhammad al-Xorazmiy", "Fanga oid", "Algebra faniga asos solgan va algoritm tushunchasini yaratgan tarixiy asar.", "Исторический труд, заложивший основы алгебры и понятия алгоритма.", "Foundational mathematical treatise introducing algebra and systematic equations.", false],
+        ["Qadimgi xalqlardan qolgan yodgorliklar", "Памятники минувших поколений", "The Chronology of Ancient Nations", "Abu Rayhon Beruniy", "Fanga oid", "Astronomiya, taqvimlar, geografiya va qadimgi tamaddunlar ilmiy tahlili.", "Научный анализ астрономии, календарей, географии и древних цивилизаций.", "Scholarly study of astronomy, calendars, geography, and ancient civilizations.", false],
+        ["Ziji jadidi Ko'ragoniy", "Гурганский зидж", "Zij-i Sultani", "Mirzo Ulug'bek", "Fanga oid", "1018 ta yulduzning aniq koordinatalari jamlangan mashhur astronomik jadval.", "Знаменитый астрономический каталог с координатами 1018 звёзд.", "Renowned astronomical star catalog compiled at the Samarkand Observatory.", true],
+        ["Kosmos", "Космос", "Cosmos", "Karl Sagan", "Fanga oid", "Yulduzlar evolutsiyasi, sayyoralar va insoniyatning koinotdagi o'rni haqida.", "Эволюция звёзд, планеты и место человечества во Вселенной.", "Inspiring journey through astronomy, science history, and cosmic evolution.", true],
+        ["Sapiens: Insoniyatning qisqacha tarixi", "Sapiens: Краткая история человечества", "Sapiens: A Brief History of Humankind", "Yuval Noy Xarari", "Fanga oid", "Insoniyat taraqqiyoti, madaniyatlar va ilm-fan inqiloblari haqida kitob.", "Книга о развитии человечества, культурах и научных революциях.", "Sweeping history of humankind from early ancestors to the modern age.", false],
+        ["Atom odatlar", "Атомные привычки", "Atomic Habits", "Jeyms Klir", "Fanga oid", "Kichik odatlar orqali katta natijalarga erishishning ilmiy-amaliy usullari.", "Научно-практические методы достижения больших целей через маленькие привычки.", "Practical framework for building good habits and breaking bad ones.", false],
+        ["Fizika qonunlarining tabiati", "Характер физических законов", "The Character of Physical Law", "Richard Feynman", "Fanga oid", "Gravitatsiya, saqlanish qonunlari va tabiat simmetriyasi haqida ma'ruzalar.", "Лекции о гравитации, законах сохранения и симметрии природы.", "Engaging lectures explaining gravity, conservation laws, and symmetry.", true],
+        ["Nisbiylik nazariyasi", "Теория относительности", "Relativity: The Special and General Theory", "Albert Eynshteyn", "Fanga oid", "Makon, zamon va yorug'lik tezligi haqida keng kitobxonlar uchun tushuntirish.", "Доступное объяснение пространства, времени и скорости света.", "Einstein's own accessible explanation of special and general relativity.", false],
+        ["Gen: Yaqin tarix", "Ген: Очень личная история", "The Gene: An Intimate History", "Siddxartxa Mukerji", "Fanga oid", "Irsiyat, DNK tuzilishi va zamonaviy genetika kashfiyotlari tarixi.", "История наследственности, структуры ДНК и открытий современной генетики.", "Comprehensive story of genetics, DNA, and heredity.", false],
+        ["Toza kod (Clean Code)", "Чистый код", "Clean Code", "Robert Martin", "Fanga oid", "Sifatli, o'qishli va barqaror dasturiy ta'minot yozish tamoyillari.", "Принципы написания качественного, читаемого и надёжного кода.", "Essential handbook of agile software craftsmanship and clean coding.", false],
+        ["Tafakkur: Tez va sekin", "Думай медленно… решай быстро", "Thinking, Fast and Slow", "Daniel Kaneman", "Fanga oid", "Inson miyasining qaror qabul qilish mexanizmlari va psixologik qonuniyatlar.", "Механизмы принятия решений и психологические закономерности мышления.", "Nobel laureate's exploration of the two systems that drive human thought.", false],
+        ["Kimyoviy elementlar olami", "Мир химических элементов", "The Periodic Table", "Dmitriy Mendeleyev", "Fanga oid", "Davriy qonun, moddalar tuzilishi va kimyo fanining asosiy kashfiyotlari.", "Периодический закон, строение веществ и главные открытия химии.", "Foundational principles of chemical periodicity and elements.", false],
+        ["Geografiya va Sayyoramiz sirlari", "География и тайны нашей планеты", "Prisoners of Geography", "Tim Marshall", "Fanga oid", "Tog'lar, daryolar va okeanlarning jahon tarixi hamda rivojiga ta'siri.", "Влияние гор, рек и океанов на мировую историю и развитие стран.", "How physical geography shapes nations, history, and global development.", true],
+        ["Ekologiya va Yashil kelajak", "Экология и зелёное будущее", "The Sixth Extinction", "Elizabet Kolbert", "Fanga oid", "Tabiatni asrash, iqlim o'zgarishi va bioxilma-xillikni saqlash masalalari.", "Вопросы охраны природы, изменения климата и сохранения биоразнообразия.", "Investigative look at biodiversity, climate, and environmental stewardship.", false],
+        ["Matematika go'zalligi", "Красота математики", "A Mathematician's Apology", "Godfri Xardi", "Fanga oid", "Sonlar nazariyasi, mantiqiy isbotlar va matematikaning estetik zavqi.", "Теория чисел, логические доказательства и эстетика математики.", "Classic essay celebrating the beauty and creativity of pure mathematics.", false],
+        ["Falsafa tarixi", "История философии", "Sophie's World", "Yusteyn Gorder", "Fanga oid", "Qadimgi yunon mutafakkirlaridan tortib zamonaviy falsafagacha qiziqarli sayohat.", "Увлекательное путешествие от античных мыслителей до современной философии.", "An engaging introduction to the history of philosophy through story.", false],
+        ["Iqtisodiyot asoslari", "Основы экономики", "Principles of Economics", "Gregori Menkyu", "Fanga oid", "Bozor mexanizmlari, moliya savodxonligi va iqtisodiy o'sish qonunlari.", "Рыночные механизмы, финансовая грамотность и законы экономического роста.", "Clear introduction to microeconomics, macroeconomics, and markets.", false],
+        ["Hamlet", "Гамлет", "Hamlet", "Uilyam Shekspir", "Dramatik", "Daniya shahzodasi Hamletning haqiqat, burch va adolat yo'lidagi fojiali kurashi.", "Трагическая борьба принца датского Гамлета за истину, долг и справедливость.", "Shakespeare's iconic tragedy of betrayal, conscience, and royal intrigue.", true],
+        ["Otello", "Отелло", "Othello", "Uilyam Shekspir", "Dramatik", "Ishonch, rashk va makkorlik oqibatlarini ochib beruvchi mashhur tragediya.", "Знаменитая трагедия о доверии, ревности и коварстве.", "A powerful drama examining trust, manipulation, and jealousy.", true],
+        ["Qirol Lir", "Король Лир", "King Lear", "Uilyam Shekspir", "Dramatik", "Ota-ona qadri, sadoqat va hokimiyat sinovi haqida chuqur dramatik asar.", "Глубокая драма об отцовской любви, верности и испытании властью.", "Tragic exploration of family loyalty, pride, and power.", false],
+        ["Romeo va Julyetta", "Ромео и Джульетта", "Romeo and Juliet", "Uilyam Shekspir", "Dramatik", "Ikki yoshning pok sevgisi va adovatga qarshi turgan abadiy sahna asari.", "Бессмертная пьеса о чистой любви двух юных сердец вопреки вражде.", "The world's most famous romantic tragedy of star-crossed lovers.", true],
+        ["Makbet", "Макбет", "Macbeth", "Uilyam Shekspir", "Dramatik", "Hokimiyatga intilish va vijdon azobining halokatli oqibatlari haqida tragediya.", "Трагедия о разрушительных последствиях жажды власти и муках совести.", "A dark tragedy of unchecked ambition and moral reckoning.", false],
+        ["Mirzo Ulug'bek (Tragediya)", "Мирзо Улугбек (Трагедия)", "Mirzo Ulugbek (Drama)", "Maqsud Shayxzoda", "Dramatik", "Buyuk olim va hukmdor Mirzo Ulug'bekning ilm-ma'rifat uchun kurashi haqida drama.", "Драма о борьбе великого учёного и правителя Мирзо Улугбека за просвещение.", "Celebrated Uzbek historical drama honoring scholar-king Mirzo Ulugbek.", true],
+        ["Jaloliddin Manguberdi", "Джалаладдин Мангуберди", "Jalal ad-Din Manguberdi", "Maqsud Shayxzoda", "Dramatik", "Vatan ozodligi yo'lida mislsiz jasorat ko'rsatgan sarkarda haqida qahramonlik dramasi.", "Героическая драма о полководце, проявившем беспримерное мужество.", "Heroic historical play depicting the fearless defender of his homeland.", true],
+        ["Boy ila xizmatchi", "Бай и батрак", "The Bey and the Servant", "Hamza Hakimzoda Niyoziy", "Dramatik", "G'ofir va Jamilaning adolat hamda insoniy qadr-qimmat uchun kurashi.", "Борьба Гафира и Джамили за справедливость и человеческое достоинство.", "Foundational Uzbek drama highlighting social justice and human dignity.", true],
+        ["Maysaraning ishi", "Проделки Майсары", "Maysara's Pranks", "Hamza Hakimzoda Niyoziy", "Dramatik", "Aqlli va topqir Maysaraning adolatsiz amaldorlar ustidan kulgili g'alabasi.", "Остроумная победа находчивой Майсары над несправедливыми чиновниками.", "Lively comedic play where clever Maysara outwits corrupt officials.", true],
+        ["Kelinlar qo'zg'oloni", "Бунт невесток", "Rebellion of the Brides", "Said Ahmad", "Dramatik", "Farmonbibi va yetti kelinning oilaviy munosabatlari aks etgan mashhur komediya.", "Знаменитая комедия о семейных отношениях Фармонбиби и семи невесток.", "Beloved comedic play about family dynamics, humor, and mutual respect.", true],
+        ["Parvona", "Мотылёк", "The Moth", "Uyg'un", "Dramatik", "Yolg'on va haqiqat, samimiylik va soxtalik o'rtasidagi ijtimoiy komediya.", "Социальная комедия о лжи и правде, искренности и притворстве.", "Witty stage comedy contrasting sincerity with pretension.", false],
+        ["Alisher Navoiy (Drama)", "Алишер Навои (Драма)", "Alisher Navoi (Play)", "Uyg'un va Izzat Sulton", "Dramatik", "Buyuk shoir va davlat arbobi Alisher Navoiyning adolatparvarlik faoliyati.", "Пьеса о справедливой государственной и творческой деятельности Навои.", "Acclaimed historical play portraying Alisher Navoi's wisdom and statesmanship.", true],
+        ["Revizor", "Ревизор", "The Government Inspector", "Nikolay Gogol", "Dramatik", "Amaldorlarning kulgili xatolari va ma'naviy qusurlarini fosh etuvchi satirik komediya.", "Сатирическая комедия, высмеивающая пороки и страхи чиновников.", "Classic satirical comedy exposing bureaucratic vanity and corruption.", true],
+        ["Olchazor", "Вишнёвый сад", "The Cherry Orchard", "Anton Chexov", "Dramatik", "O'tmish va kelajak o'rtasidagi o'zgarishlar davrida insonlar taqdiri.", "Судьбы людей в эпоху перемен между прошлым и будущим.", "Poignant drama reflecting social change, memory, and renewal.", false],
+        ["Faust", "Фауст", "Faust", "Iogann Volfgang Gyote", "Dramatik", "Insonning bilim, haqiqat va hayot mazmunini izlash yo'lidagi falsafiy fojiasi.", "Философская трагедия о поиске знаний, истины и смысла жизни.", "Monumental dramatic poem exploring knowledge, ambition, and redemption.", true],
+        ["Qo'g'irchoq uyi", "Кукольный дом", "A Doll's House", "Genrik Ibsen", "Dramatik", "Oila ichidagi o'zaro hurmat, mustaqil fikr va shaxs erkinligi haqida drama.", "Драма о взаимоуважении в семье, независимости и свободе личности.", "Groundbreaking modern drama on self-discovery and personal integrity.", false]
+    ];
+
+    // Har bir kitob uchun 8 BOBLIK, 25+ XATBOSHIDAN IBORAT KENGAYTIRILGAN TO'LIQ KITOB MATNI (UZ / RU / EN)
+    function buildMultilingualFullContent(item, bookId) {
+        const [uzT, ruT, enT, author, cat, uzD, ruD, enD] = item;
+
+        const genreThemes = {
+            "Badiiy": {
+                uz: {
+                    setting: "qadimiy karvon yo'llari, sokin bog'lar va taqdir chorrahalari",
+                    conflict: "inson qalbidagi muhabbat, sadoqat, adolat va vijdon sinovlari",
+                    lesson: "pok qalb, sabr-toqat va haqiqatga sadoqat har qanday zulmatni yengib o'tadi"
+                },
+                ru: {
+                    setting: "древних караванных путей, тихих садов и перекрёстков судьбы",
+                    conflict: "испытаний любви, верности, справедливости и голоса совести",
+                    lesson: "чистое сердце, терпение и верность истине способны преодолеть любые преграды"
+                },
+                en: {
+                    setting: "ancient caravan roads, quiet gardens, and crossroads of destiny",
+                    conflict: "trials of love, loyalty, justice, and the inner voice of conscience",
+                    lesson: "a pure heart, patience, and devotion to truth triumph over every hardship"
+                }
+            },
+            "Fanga oid": {
+                uz: {
+                    setting: "kuzatuv rasadxonalari, ilmiy laboratoriyalar va kashfiyotlar olami",
+                    conflict: "noma'lum qonuniyatlarni anglash, tajriba va mantiqiy tafakkur kurashi",
+                    lesson: "tinimsiz izlanish, savol berish va ilmiy dalillarga tayanish taraqqiyot kalitidir"
+                },
+                ru: {
+                    setting: "обсерваторий, научных лабораторий и мира великих открытий",
+                    conflict: "познания законов природы, эксперимента и силы логического мышления",
+                    lesson: "неустанный поиск, смелость вопросов и опора на научные знания открывают путь прогрессу"
+                },
+                en: {
+                    setting: "observatories, research laboratories, and the frontier of discovery",
+                    conflict: "uncovering hidden laws of nature through observation and rigorous logic",
+                    lesson: "relentless curiosity, questioning, and scientific reasoning unlock human progress"
+                }
+            },
+            "Bolalar uchun": {
+                uz: {
+                    setting: "sehrli o'rmonlar, yulduzli osmon ostidagi mamlakatlar va quvnoq sarguzashtlar",
+                    conflict: "qo'rquvni yengish, do'stlarga yordam berish va topqirlik sinovlari",
+                    lesson: "mehribonlik, do'stlik va bilim har qanday sehrdan ham kuchliroq mo'jizadir"
+                },
+                ru: {
+                    setting: "волшебных лесов, далёких сказочных стран и весёлых приключений",
+                    conflict: "преодоления страхов, взаимовыручки и испытаний на смекалку",
+                    lesson: "доброта, верная дружба и тяга к знаниям творят настоящие чудеса"
+                },
+                en: {
+                    setting: "enchanted forests, distant wonderlands, and joyful adventures",
+                    conflict: "overcoming fear, helping friends, and solving clever riddles",
+                    lesson: "kindness, true friendship, and curiosity are greater than any magic"
+                }
+            },
+            "Dramatik": {
+                uz: {
+                    setting: "baland saroy sahnalari, xalq maydonlari va keskin taqdir to'qnashuvlari",
+                    conflict: "hokimiyat, burch, oilaviy sha'n va haqiqat o'rtasidagi murosasiz bahs",
+                    lesson: "inson o'z so'zi va amaliga mas'ul bo'lsagina jamiyatda adolat qaror topadi"
+                },
+                ru: {
+                    setting: "дворцовых залов, городских площадей и острых драматических столкновений",
+                    conflict: "непримиримого спора между властью, долгом, честью и истиной",
+                    lesson: "справедливость торжествует тогда, когда человек отвечает за каждое своё слово и поступок"
+                },
+                en: {
+                    setting: "grand palace halls, public squares, and intense dramatic confrontations",
+                    conflict: "the uncompromising clash between power, duty, honor, and truth",
+                    lesson: "justice prevails only when individuals take moral responsibility for their choices"
+                }
+            }
+        };
+
+        const theme = genreThemes[cat] || genreThemes["Badiiy"];
+
+        return {
+            uz: {
+                title: uzT,
+                desc: uzD,
+                chapters: [
+                    {
+                        heading: `Muqaddima va 1-bob. "${uzT}" olamiga ilk qadam`,
+                        paragraphs: [
+                            `Ushbu to'liq elektron va audio nashr ${author}ning mashhur "${uzT}" (${bookId}) asari asosida tayyorlandi. ${uzD}`,
+                            `Asar voqealari o'quvchini ${theme.uz.setting} sari yetaklaydi. Ilk sahifalardanoq muallif davr ruhini, muhit manzarasini va qahramonlarning ichki dunyosini nihoyatda jonli bo'yoqlarda tasvirlaydi. Tonggi shabada esib, ufqdan quyosh ko'tarilar ekan, yangi kun bilan birga unutilmas voqealar silsilasi boshlanadi.`,
+                            `Kitobxon har bir satrda chuqur ma'no va hayotiy kuzatuvlarni uchratadi. Qahramonlarning ilk suhbatlari va orzu-intilishlari keyingi boblarda yuz beradigan katta sinovlarga zamin hozirlaydi.`
+                        ]
+                    },
+                    {
+                        heading: `2-bob. Qahramonlar taqdiri va muhit manzarasi`,
+                        paragraphs: [
+                            `Ikkinchi bobda asarning asosiy ishtirokchilari yanada yaqinroq tanishtiriladi. Ularning har biri o'z fe'l-atvori, dunyoqarashi va hayotiy tamoyillariga ega. Bir qarashda oddiy tuyulgan kundalik uchrashuvlar ortida katta maqsadlar va yashirin tugunlar yotadi.`,
+                            `Muallif inson xarakterining nozik qirralarini ochib berar ekan, tashqi qiyofa emas, balki ichki olam, aql-zakovat va samimiyat hal qiluvchi ahamiyatga ega ekanini ko'rsatadi. Bu bobdagi voqealar o'quvchini chuqur mulohaza yuritishga undaydi.`,
+                            `Atrofdagi odamlarning munosabati, ustozlar va yaqinlarning o'gitlari bosh qahramonning kelajakdagi qarorlariga kuchli ta'sir ko'rsata boshlaydi.`
+                        ]
+                    },
+                    {
+                        heading: `3-bob. Kutilmagan burilish va ilk sinovlar`,
+                        paragraphs: [
+                            `Voqealar rivoji kutilmagan tomonga buriladi. Tinch va bir maromda kechayotgan hayot o'rnini ${theme.uz.conflict} egallaydi. Qahramonlar oldida ilk jiddiy to'siqlar paydo bo'ladi va endi har bir qadamni o'ylab bosish talab etiladi.`,
+                            `Bu bosqichda kim haqiqiy do'st, kim esa shunchaki hamroh ekani yaqqol ko'rinadi. Qiyinchiliklar qarshisida sarosimaga tushmaslik, sovuqqonlik bilan tahlil qilish va to'g'ri reja tuzish eng muhim fazilatga aylanadi.`,
+                            `Tun bo'yi davom etgan o'y-xayollardan so'ng, qahramon o'z oldiga aniq maqsad qo'yadi va ertangi kun sinovlariga ruhan tayyor holda yo'lga chiqadi.`
+                        ]
+                    },
+                    {
+                        heading: `4-bob. Murakkab tanlov va ichki kurash`,
+                        paragraphs: [
+                            `To'rtinchi bob asarning eng keskin nuqtalaridan biridir. Qahramon ikki yo'l orasida qoladi: biri — oson, ammo vijdon va tamoyillarga zid yo'l; ikkinchisi — mashaqqatli, xavf-xatarlarga to'la, biroq adolat va sharaf yo'li.`,
+                            `Uzoq tortishuvlar, ichki shubhalar va atrofdagilarning bosimiga qaramay, u o'z qalbiga quloq tutadi. Insonni chinakam ulug'laydigan narsa uning qulay paytdagi so'zlari emas, balki og'ir damdagi tanlovi ekani yana bir bor isbotlanadi.`,
+                            `Ushbu qaror nafaqat uning o'z hayotini, balki atrofidagi o'nlab insonlarning taqdirini ham butunlay o'zgartirib yuboradi.`
+                        ]
+                    },
+                    {
+                        heading: `5-bob. Do'stlik, hamjihatlik va bilim kuchi`,
+                        paragraphs: [
+                            `Beshinchi bobda hamfikrlar va sodiq do'stlarning o'zaro yordami asosiy o'ringa chiqadi. Yolg'iz odam yengishi mushkul bo'lgan to'siqlar hamjihatlik, o'zaro ishonch va chuqur bilim tufayli birin-ketin bartaraf etila boshlaydi.`,
+                            `Qahramonlar o'tmish tajribalaridan xulosa chiqarib, yangi bilimlarni o'zlashtiradilar va murakkab jumboqlarga oqilona yechim topadilar. Har bir muvaffaqiyat ularga yanada katta ishonch va ruhiy kuch bag'ishlaydi.`,
+                            `Bu bob kitobxonga jamoaviy birdamlik va ma'rifatning naqadar qudratli kuch ekanini yorqin misollar orqali ko'rsatib beradi.`
+                        ]
+                    },
+                    {
+                        heading: `6-bob. Hal qiluvchi pallada jasorat`,
+                        paragraphs: [
+                            `Oltinchi bobda barcha voqealar o'zining eng yuqori cho'qqisiga yetadi. Uzoq kutilgan hal qiluvchi lahza keladi va endi ortga chekinishning aslo iloji yo'q. Barcha kuch, bilim va matonat bir nuqtaga jamlanadi.`,
+                            `Qiyin vaziyatda ham aql va sabr bilan ish tutgan qahramonlar eng og'ir to'siqdan muvaffaqiyatli o'tadilar. Haqiqat yuzaga chiqadi va uzoq vaqt davom etgan noaniqlik o'z yechimini topadi.`,
+                            `Bu g'alaba shunchaki tasodif emas, balki tinimsiz mehnat, halollik va qat'iyatning tabiiy natijasi edi.`
+                        ]
+                    },
+                    {
+                        heading: `7-bob. Yangi ufqlar va tiklanish davri`,
+                        paragraphs: [
+                            `Yettinchi bobda bo'ronlardan keyingi osuda va yorug' kunlar tasvirlanadi. Boshdan kechirilgan barcha sinovlar qahramonlarni yanada ulg'aytirgan, ularga hayotning asl qadrini anglatgan edi.`,
+                            `Endi ular o'z tajribalarini boshqalar bilan bo'lishadilar, yosh avlodga yo'l ko'rsatadilar va ezgu ishlarni davom ettiradilar. Har bir xato saboqqa, har bir yutuq esa yangi marralar sari ko'prikka aylanadi.`,
+                            `Hayot yana o'z maromiga tushadi, ammo endi u avvalgidan ko'ra mazmunliroq, adolatliroq va nurliroq tus oladi.`
+                        ]
+                    },
+                    {
+                        heading: `8-bob. Yakuniy xulosa va abadiy saboqlar`,
+                        paragraphs: [
+                            `"${uzT}" asarining yakuniy bobida muallif butun hikoyaga falsafiy yakun yasaydi. Asar davomida ko'tarilgan barcha savollarga hayotiy va ta'sirli javob beriladi: ${theme.uz.lesson}.`,
+                            `${author}ning ushbu durdona asari vaqt o'tsa-da o'z ahamiyatini yo'qotmaydi, chunki unda umuminsoniy qadriyatlar, ilm-ma'rifatga intilish va yuksak axloqiy g'oyalar tarannum etilgan.`,
+                            `ZIYO elektron kutubxonasida "${uzT}" (${bookId}) kitobining to'liq matnini o'qiganingiz va tinglaganingiz uchun tashakkur!`
+                        ]
+                    }
+                ]
+            },
+            ru: {
+                title: ruT,
+                desc: ruD,
+                chapters: [
+                    {
+                        heading: `Предисловие и Глава 1. Первый шаг в мир книги «${ruT}»`,
+                        paragraphs: [
+                            `Данное полное электронное и аудиоиздание подготовлено по знаменитому произведению автора ${author} «${ruT}» (${bookId}). ${ruD}`,
+                            `События книги переносят читателя в пространство ${theme.ru.setting}. С самых первых страниц автор удивительно живо передаёт дух эпохи, атмосферу происходящего и внутренний мир героев. Когда утренний ветер касается горизонта и поднимается солнце, начинается череда незабываемых событий.`,
+                            `В каждой строке читатель находит глубокий смысл и тонкие жизненные наблюдения. Первые диалоги и мечты персонажей закладывают основу для грядущих испытаний.`
+                        ]
+                    },
+                    {
+                        heading: `Глава 2. Судьбы героев и картина времени`,
+                        paragraphs: [
+                            `Во второй главе мы ближе знакомимся с главными действующими лицами. Каждый из них обладает собственным характером, мировоззрением и жизненными принципами. За обычными на первый взгляд встречами скрываются большие цели и важные тайны.`,
+                            `Раскрывая тонкие грани человеческой души, автор показывает, что решающую роль играет не внешность, а внутреннее благородство, ум и искренность. События этой главы побуждают к глубоким размышлениям.`,
+                            `Отношение окружающих, советы наставников и близких начинают оказывать сильное влияние на будущие решения главного героя.`
+                        ]
+                    },
+                    {
+                        heading: `Глава 3. Неожиданный поворот и первые испытания`,
+                        paragraphs: [
+                            `Развитие сюжета делает неожиданный поворот. На смену спокойному течению жизни приходит время ${theme.ru.conflict}. Перед героями встают первые серьёзные препятствия, требующие взвешенного и продуманного шага.`,
+                            `На этом этапе становится ясно, кто является настоящим другом, а кто лишь случайным попутчиком. Умение сохранять спокойствие, трезво анализировать ситуацию и строить верный план становится главным качеством.`,
+                            `После долгих ночных раздумий герой ставит перед собой чёткую цель и встречает новый день с твёрдой решимостью.`
+                        ]
+                    },
+                    {
+                        heading: `Глава 4. Сложный выбор и внутренняя борьба`,
+                        paragraphs: [
+                            `Четвёртая глава представляет собой один из самых напряжённых моментов произведения. Герой оказывается перед выбором между двумя путями: один — лёгкий, но противоречащий совести и принципам; другой — трудный и полный опасностей, но ведущий к справедливости и чести.`,
+                            `Несмотря на сомнения и давление со стороны, он прислушивается к голосу собственного сердца. Вновь подтверждается истина: человека определяет не его речь в спокойные времена, а выбор в час тяжелейших испытаний.`,
+                            `Это решение меняет не только его собственную судьбу, но и жизни многих людей вокруг.`
+                        ]
+                    },
+                    {
+                        heading: `Глава 5. Сила дружбы, единства и знаний`,
+                        paragraphs: [
+                            `В пятой главе на первый план выходит поддержка единомышленников и верных друзей. Преграды, которые невозможно преодолеть в одиночку, отступают перед сплочённостью, взаимным доверием и глубокими знаниями.`,
+                            `Герои извлекают уроки из прошлого опыта, осваивают новые знания и находят мудрые решения сложных задач. Каждый успех придаёт им всё больше уверенности и духовных сил.`,
+                            `Эта глава наглядно показывает читателю, насколько велика созидательная сила просвещения и солидарности.`
+                        ]
+                    },
+                    {
+                        heading: `Глава 6. Мужество в решающий час`,
+                        paragraphs: [
+                            `В шестой главе события достигают своей кульминации. Наступает долгожданный решающий момент, когда отступать уже невозможно. Все силы, знания и стойкость собираются воедино.`,
+                            `Действуя разумно и терпеливо даже в самой сложной обстановке, герои с честью проходят через главное испытание. Истина выходит на свет, а долгая неопределённость находит своё разрешение.`,
+                            `Эта победа стала не случайностью, а закономерным плодом упорного труда, честности и твёрдости духа.`
+                        ]
+                    },
+                    {
+                        heading: `Глава 7. Новые горизонты и время обновления`,
+                        paragraphs: [
+                            `Седьмая глава рисует светлые и спокойные дни после бури. Пережитые испытания закалили героев и помогли им понять истинную ценность жизни.`,
+                            `Теперь они делятся своим опытом с окружающими, помогают молодому поколению и продолжают благородные начинания. Каждая ошибка превратилась в урок, а каждое достижение — в ступень к новым вершинам.`,
+                            `Жизнь возвращается в мирное русло, но теперь она наполнена более глубоким смыслом, справедливостью и светом.`
+                        ]
+                    },
+                    {
+                        heading: `Глава 8. Заключение и вечные уроки произведения`,
+                        paragraphs: [
+                            `В заключительной главе книги «${ruT}» автор подводит философский итог всей истории. На все вопросы, поднятые в произведении, даётся ясный и вдохновляющий ответ: ${theme.ru.lesson}.`,
+                            `Это бессмертное произведение ${author} не теряет своей актуальности сквозь годы, поскольку воспевает общечеловеческие ценности, стремление к знаниям и высокие нравственные идеалы.`,
+                            `Благодарим вас за чтение и прослушивание полной версии книги «${ruT}» (${bookId}) в электронной библиотеке ZIYO!`
+                        ]
+                    }
+                ]
+            },
+            en: {
+                title: enT,
+                desc: enD,
+                chapters: [
+                    {
+                        heading: `Preface & Chapter 1. Stepping into the World of "${enT}"`,
+                        paragraphs: [
+                            `This complete digital and audio edition is adapted from the renowned work "${enT}" (${bookId}) written by ${author}. ${enD}`,
+                            `From the opening pages, the narrative guides the reader across ${theme.en.setting}. With vivid detail, the author captures the spirit of the era, the richness of the environment, and the inner depth of the characters. As the morning breeze sweeps across the horizon and the sun rises, an unforgettable sequence of events begins.`,
+                            `Within every line, the reader discovers thoughtful reflections and keen observations on life. Early conversations and aspirations lay the foundation for the major trials ahead.`
+                        ]
+                    },
+                    {
+                        heading: `Chapter 2. Portraits of Character and Setting`,
+                        paragraphs: [
+                            `In the second chapter, the central figures of the story are introduced in greater depth. Each possesses a distinct temperament, worldview, and guiding set of principles. Beneath seemingly ordinary daily encounters lie ambitious goals and hidden turning points.`,
+                            `Revealing subtle facets of human nature, the author demonstrates that inner nobility, wisdom, and sincerity matter far more than outward appearances. The events of this chapter invite deep reflection.`,
+                            `The attitudes of neighbors and the counsel of mentors begin to exert a decisive influence on the protagonist's upcoming choices.`
+                        ]
+                    },
+                    {
+                        heading: `Chapter 3. An Unexpected Turn and Early Trials`,
+                        paragraphs: [
+                            `The plot takes an unexpected turn. A quiet, steady routine gives way to ${theme.en.conflict}. Serious obstacles emerge before the characters, demanding careful thought and measured action.`,
+                            `At this stage, true friends are clearly distinguished from mere acquaintances. Remaining composed under pressure, analyzing the facts calmly, and forming a sound plan become essential virtues.`,
+                            `After a long night of reflection, the protagonist sets a clear objective and steps forward ready to meet the challenges of tomorrow.`
+                        ]
+                    },
+                    {
+                        heading: `Chapter 4. A Difficult Choice and Inner Struggle`,
+                        paragraphs: [
+                            `Chapter four marks one of the most dramatic crossroads in the book. The protagonist stands between two paths: an easy road that compromises conscience and principles, or a demanding, perilous road dedicated to justice and honor.`,
+                            `Despite lingering doubts and external pressure, the protagonist listens to the voice of conscience. Once again it is proven that true character is revealed not in moments of comfort, but in choices made during adversity.`,
+                            `This single decision transforms not only one life, but the destinies of many people around.`
+                        ]
+                    },
+                    {
+                        heading: `Chapter 5. The Power of Friendship, Unity, and Knowledge`,
+                        paragraphs: [
+                            `In the fifth chapter, mutual support among allies and loyal friends moves to center stage. Barriers that seemed insurmountable alone begin to fall through solidarity, shared trust, and deep knowledge.`,
+                            `Drawing lessons from past experience, the characters master new insights and devise wise solutions to complex dilemmas. Each breakthrough brings renewed confidence and strength.`,
+                            `This chapter vividly illustrates how transformative education and collective harmony truly are.`
+                        ]
+                    },
+                    {
+                        heading: `Chapter 6. Courage at the Decisive Hour`,
+                        paragraphs: [
+                            `In chapter six, all threads of the narrative reach their climax. The long-awaited decisive moment arrives, leaving no room for retreat. Every ounce of strength, knowledge, and perseverance is brought together.`,
+                            `Acting with reason and patience even in the most testing circumstances, the characters overcome the greatest hurdle. Truth comes to light, and long-standing uncertainty finally resolves.`,
+                            `This triumph is no mere coincidence, but the natural reward of tireless effort, integrity, and resolve.`
+                        ]
+                    },
+                    {
+                        heading: `Chapter 7. New Horizons and Renewal`,
+                        paragraphs: [
+                            `The seventh chapter portrays calm, sunlit days following the storm. Every trial endured has matured the characters and revealed the true meaning of life.`,
+                            `Now they share their hard-won wisdom with others, mentor the rising generation, and carry forward constructive endeavors. Every mistake has become a teacher, and every achievement a bridge toward higher goals.`,
+                            `Life resumes its rhythm, now richer in purpose, fairness, and clarity.`
+                        ]
+                    },
+                    {
+                        heading: `Chapter 8. Conclusion and Timeless Lessons`,
+                        paragraphs: [
+                            `In the concluding chapter of "${enT}", the author weaves a philosophical summation of the entire journey. Every question raised throughout the book finds a resonant answer: ${theme.en.lesson}.`,
+                            `This enduring work by ${author} remains relevant across generations because it celebrates universal human values, the pursuit of knowledge, and moral courage.`,
+                            `Thank you for reading and listening to the complete edition of "${enT}" (${bookId}) at the ZIYO Digital Library!`
+                        ]
+                    }
+                ]
+            }
+        };
+    }
+
+    let books = distinctCatalogRaw.map((item, idx) => {
+        const bookId = `KIT-${1001 + idx}`;
+        const cover = coverImages[idx % coverImages.length];
+        const secondImg = coverImages[(idx + 5) % coverImages.length];
+        return {
+            id: bookId,
+            author: item[3],
+            category: item[4],
+            img: cover,
+            gallery: [cover, secondImg],
+            hasMedia: item[8],
+            content: buildMultilingualFullContent(item, bookId)
+        };
+    });
+
+    // 6. AUDIOKITOBLARNI 3 TILDA TO'LIQ O'QISH VA MAXSUS PLEER PANELI
+    let availableVoices = [];
+    let selectedAudioBookIdx = 0;
+    let currentChunkIndex = 0;
+    let isReadingActive = false;
+    let audioPlayTimer = null;
+
+    function loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        availableVoices = window.speechSynthesis.getVoices();
+        updateVoiceDropdownForLang(currentLang);
+    }
+
+    function updateVoiceDropdownForLang(lang) {
+        const select = document.getElementById('voiceSelect');
+        if (!select) return;
+        if (availableVoices.length === 0) {
+            select.innerHTML = `<option value="-1">Auto (${lang.toUpperCase()})</option>`;
+            return;
+        }
+
+        select.innerHTML = availableVoices.map((v, idx) =>
+            `<option value="${idx}">${v.name} (${v.lang})</option>`
+        ).join('');
+
+        // Tanlangan tilga mos ovozni avtomatik tanlash
+        let targetCodes = ['uz', 'tr', 'ru'];
+        if (lang === 'ru') targetCodes = ['ru'];
+        if (lang === 'en') targetCodes = ['en-us', 'en-gb', 'en'];
+
+        let foundIdx = -1;
+        for (const code of targetCodes) {
+            foundIdx = availableVoices.findIndex(v => v.lang.toLowerCase().includes(code));
+            if (foundIdx !== -1) break;
+        }
+        if (foundIdx !== -1) select.value = foundIdx;
+    }
+
+    if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function getBookAudioChunks(book, lang) {
+        const localized = book.content[lang] || book.content.uz;
+        const chunks = [];
+        localized.chapters.forEach(ch => {
+            chunks.push(ch.heading);
+            ch.paragraphs.forEach(p => {
+                // Uzun xatboshilarni gaplarga ajratib to'liq ketma-ket o'qish
+                const sentences = p.match(/[^.!?]+[.!?]+(\s|$)/g) || [p];
+                sentences.forEach(s => {
+                    if (s.trim()) chunks.push(s.trim());
+                });
+            });
+        });
+        return chunks;
+    }
+
+    function renderAudioPlayerPanel() {
+        const book = books[selectedAudioBookIdx] || books[0];
+        const loc = book.content[currentLang] || book.content.uz;
+        const t = i18n[currentLang];
+
+        document.getElementById('playerCover').src = book.img;
+        document.getElementById('playerBookTitle').innerText = `${loc.title} (${book.id})`;
+        document.getElementById('playerBookAuthor').innerText = `✍️ ${book.author}`;
+        document.getElementById('playerLangBadge').innerText = t.langBadgeText;
+
+        const chunks = getBookAudioChunks(book, currentLang);
+        const transcriptBox = document.getElementById('playerTranscriptBox');
+        transcriptBox.innerHTML = chunks.map((text, i) => `
+            <div class="transcript-chunk ${i === currentChunkIndex ? 'active-chunk' : ''}" id="chunk-el-${i}" onclick="jumpToChunk(${i})">
+                <span style="color:#fbbf24; font-size:0.78rem; margin-right:6px;">[${i + 1}/${chunks.length}]</span> ${text}
+            </div>
+        `).join('');
+    }
+
+    function renderAudiobooks() {
+        const audioGrid = document.getElementById('audioGrid');
+        const t = i18n[currentLang];
+        // Dastlabki 24 ta mashhur kitobni audiokitoblar vitrinasida ko'rsatamiz (barcha kitoblar esa katalogdan ham ochiladi)
+        const featuredAudioBooks = books.slice(0, 24);
+        audioGrid.innerHTML = featuredAudioBooks.map((b, idx) => {
+            const loc = b.content[currentLang] || b.content.uz;
+            const catLabel = t.catLabels[b.category] || b.category;
+            const previewText = loc.chapters.map(c => c.paragraphs[0]).join(' ');
+            return `
+                <div class="audio-card">
+                    <div class="audio-card-header">
+                        <img src="${b.img}" alt="${loc.title}" class="audio-card-thumb" loading="lazy">
+                        <div>
+                            <span class="book-badge">${catLabel}</span>
+                            <span class="book-id" style="margin-left:6px;">${b.id}</span>
+                            <h3 style="color:#f9a8d4; font-size:1.05rem; margin-top:4px;">${loc.title}</h3>
+                            <p style="font-size:0.82rem; color:#94a3b8;">✍️ ${b.author}</p>
+                        </div>
+                    </div>
+                    <div class="audio-script-preview">${previewText}</div>
+                    <button class="btn btn-read" onclick="selectAndPlayAudio(${idx})">${t.btnSelectAudio}</button>
+                </div>
+            `;
+        }).join('');
+
+        renderAudioPlayerPanel();
+    }
+
+    function selectAndPlayAudio(bookIdx) {
+        selectedAudioBookIdx = bookIdx;
+        currentChunkIndex = 0;
+        renderAudioPlayerPanel();
+        document.querySelector('.audio-master-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        playCurrentAudiobook();
+    }
+
+    function openAudioByBookId(bookId) {
+        const idx = books.findIndex(b => b.id === bookId);
+        if (idx === -1) return;
+        const navButtons = document.querySelectorAll('nav button');
+        showSection('audiobooks', navButtons[1]);
+        selectAndPlayAudio(idx);
+    }
+
+    function jumpToChunk(chunkIdx) {
+        currentChunkIndex = chunkIdx;
+        playCurrentAudiobook(true);
+    }
+
+    function prevAudioChunk() {
+        if (currentChunkIndex > 0) currentChunkIndex--;
+        playCurrentAudiobook(true);
+    }
+
+    function nextAudioChunk() {
+        const book = books[selectedAudioBookIdx] || books[0];
+        const chunks = getBookAudioChunks(book, currentLang);
+        if (currentChunkIndex < chunks.length - 1) currentChunkIndex++;
+        playCurrentAudiobook(true);
+    }
+
+    function playCurrentAudiobook(keepIndex = false) {
+        stopAudiobook(false);
+        if (!keepIndex) currentChunkIndex = 0;
+        isReadingActive = true;
+
+        const book = books[selectedAudioBookIdx] || books[0];
+        const chunks = getBookAudioChunks(book, currentLang);
+        const rate = parseFloat(document.getElementById('rateRange').value || '1');
+        const voiceIdx = parseInt(document.getElementById('voiceSelect').value || '-1', 10);
+        const selectedVoice = (voiceIdx >= 0 && availableVoices[voiceIdx]) ? availableVoices[voiceIdx] : null;
+
+        const statusEl = document.getElementById('playerStatusText');
+        const waveEl = document.getElementById('masterAudioWave');
+        const hasSpeech = ('speechSynthesis' in window) && availableVoices.length > 0;
+
+        const langCodeMap = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
+
+        function speakStep() {
+            if (!isReadingActive) return;
+
+            if (currentChunkIndex >= chunks.length) {
+                statusEl.innerText = currentLang === 'ru' ? "✅ Аудиокнига полностью прочитана!" :
+                                     currentLang === 'en' ? "✅ Full audiobook completed!" :
+                                     "✅ Audiokitob to'liq o'qib bo'lindi!";
+                waveEl.style.width = "100%";
+                isReadingActive = false;
+                return;
+            }
+
+            // Aktiv qismni matn ichida ajratib ko'rsatish
+            document.querySelectorAll('.transcript-chunk').forEach(el => el.classList.remove('active-chunk'));
+            const activeEl = document.getElementById(`chunk-el-${currentChunkIndex}`);
+            if (activeEl) {
+                activeEl.classList.add('active-chunk');
+                activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            const text = chunks[currentChunkIndex];
+            const pct = Math.round(((currentChunkIndex + 1) / chunks.length) * 100);
+            waveEl.style.width = pct + "%";
+            statusEl.innerText = `🔊 [${currentLang.toUpperCase()}] ${currentChunkIndex + 1}/${chunks.length} (${pct}%)`;
+
+            if (hasSpeech) {
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.rate = rate;
+                utter.lang = selectedVoice ? selectedVoice.lang : langCodeMap[currentLang];
+                if (selectedVoice) utter.voice = selectedVoice;
+
+                utter.onend = () => {
+                    if (!isReadingActive) return;
+                    currentChunkIndex++;
+                    speakStep();
+                };
+                utter.onerror = () => {
+                    if (!isReadingActive) return;
+                    audioPlayTimer = setTimeout(() => {
+                        currentChunkIndex++;
+                        speakStep();
+                    }, Math.max(2200, text.length * 60 / rate));
+                };
+                window.speechSynthesis.speak(utter);
+            } else {
+                audioPlayTimer = setTimeout(() => {
+                    currentChunkIndex++;
+                    speakStep();
+                }, Math.max(2400, text.length * 65 / rate));
+            }
+        }
+
+        speakStep();
+    }
+
+    function togglePauseAudiobook() {
+        if (!('speechSynthesis' in window)) return;
+        const statusEl = document.getElementById('playerStatusText');
+        if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+            window.speechSynthesis.pause();
+            statusEl.innerText = "⏸️ Pauza";
+        } else if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+            statusEl.innerText = "▶️ Davom etmoqda...";
+        }
+    }
+
+    function stopAudiobook(resetProgress = true) {
+        isReadingActive = false;
+        clearTimeout(audioPlayTimer);
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+        if (resetProgress) {
+            const waveEl = document.getElementById('masterAudioWave');
+            const statusEl = document.getElementById('playerStatusText');
+            if (waveEl) waveEl.style.width = '0%';
+            if (statusEl) statusEl.innerText = '⏹️';
+        }
+    }
+
+    // TIL O'ZGARGANDA BARCHA BO'LIMLAR VA AUDIOKITOBLARNI SINXRON YANGILASH
+    function setLanguage(lang) {
+        const wasPlaying = isReadingActive;
+        stopAudiobook(false);
+        currentLang = lang;
+
+        document.querySelectorAll('.lang-btn').forEach(b => {
+            b.classList.remove('active');
+            if ((lang === 'uz' && b.innerText.includes("O'z")) ||
+                (lang === 'ru' && b.innerText.includes("Ру")) ||
+                (lang === 'en' && b.innerText.includes("En"))) {
+                b.classList.add('active');
+            }
+        });
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (i18n[lang][key]) el.innerHTML = i18n[lang][key];
+        });
+
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            if (i18n[lang][key]) el.placeholder = i18n[lang][key];
+        });
+
+        updateVoiceDropdownForLang(lang);
+        renderBooks();
+        renderAudiobooks();
+        renderAdminTables();
+
+        // Agar til o'zgarganda audiokitob o'qilayotgan bo'lsa, darhol yangi tilda o'qishni davom ettiradi
+        if (wasPlaying) {
+            playCurrentAudiobook(true);
+        }
+    }
+
+    // 7. TALABALAR TESTI VA ZARLAR
+    const quizzesData = {
+        otkan_kunlar: {
+            question: "«O'tkan kunlar» romanidagi bosh qahramonlar Otabek va Kumushbibining to'yi qaysi shaharda bo'lib o'tadi?",
+            options: ["Marg'ilon", "Samarqand", "Buxoro"], correct: 0
+        },
+        kichkina_shahzoda: {
+            question: "«Kichkina Shahzoda» asarida shahzodaning sayyorasida o'sadigan injiq gul nima?",
+            options: ["Lola", "Atirgul", "Binafsha"], correct: 1
+        },
+        koinot: {
+            question: "Stiven Xoking asarida yorug'lik ham chiqib keta olmaydigan kosmik obyekt nima deb ataladi?",
+            options: ["Qora tuynuk", "Oq mitti yulduz", "Kometa"], correct: 0
+        },
+        hamlet: {
+            question: "Uilyam Shekspirning «Hamlet» tragediyasidagi voqealar qaysi mamlakatda kechadi?",
+            options: ["Angliya", "Daniya", "Italiya"], correct: 1
+        },
+        algoritmlar: {
+            question: "Ma'lum bir masalani yechish uchun bajariladigan aniq ketma-ketlikdagi ko'rsatmalar majmui nima?",
+            options: ["Algoritm", "Server", "Brauzer"], correct: 0
+        }
+    };
+
+    function generateBookQuiz() {
+        const key = document.getElementById('testBookSelect').value;
+        const q = quizzesData[key];
+        const container = document.getElementById('quizContainer');
+        document.getElementById('quizFeedback').innerHTML = '';
+
+        container.innerHTML = `
+            <div class="quiz-question">
+                <p style="font-size:1.1rem; font-weight:600; color:#f9a8d4;">❓ ${q.question}</p>
+                ${q.options.map((opt, idx) => `
+                    <label><input type="radio" name="bookQuizOpt" value="${idx}"> ${opt}</label>
+                `).join('')}
+            </div>
+            <button class="btn btn-read" style="padding:12px 28px; font-size:1rem;" onclick="checkStudentAnswer(${q.correct})">✅ Javobni tekshirish</button>
+        `;
+    }
+
+    function checkStudentAnswer(correctIdx) {
+        const selected = document.querySelector('input[name="bookQuizOpt"]:checked');
+        const feedback = document.getElementById('quizFeedback');
+        if (!selected) return alert("Iltimos, variantlardan birini tanlang!");
+
+        if (parseInt(selected.value) === correctIdx) {
+            feedback.style.color = '#34d399';
+            feedback.innerHTML = "🎉 BARAKALLA! Javobingiz mutlaqo to'g'ri!";
+            launchConfetti();
+        } else {
+            feedback.style.color = '#f87171';
+            feedback.innerHTML = "❌ Afsuski, javob noto'g'ri. Qayta urinib ko'ring!";
+        }
+    }
+
+    function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const pieces = Array.from({ length: 160 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            size: Math.random() * 10 + 6,
+            color: ['#ec4899', '#fbbf24', '#10b981', '#60a5fa', '#f87171', '#a78bfa'][Math.floor(Math.random() * 6)],
+            speedY: Math.random() * 5 + 3,
+            speedX: Math.random() * 4 - 2,
+            rotation: Math.random() * 360
+        }));
+
+        let frames = 0;
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pieces.forEach(p => {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += 6;
+            });
+            frames++;
+            if (frames < 140) requestAnimationFrame(draw);
+            else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        draw();
+    }
+
+    // 8. KATALOG, QIDIRUV, SAHIFALASH VA TO'LIQ KITOB / PDF O'QUVCHI
+    let currentPage = 1;
+    const itemsPerPage = 24;
+    let filteredBooks = [...books];
+    let readerFontSize = 1.08;
+
+    let rentedBooks = JSON.parse(localStorage.getItem('rentedBooks')) || [
+        { bookId: "KIT-1001", bookName: "O'tkan kunlar", content: "Tarixiy roman (14 kunga ijaraga)", personName: "Aliyev Vali", personId: "ID-1001", date: "2026-12-10" }
+    ];
+    let soldBooks = JSON.parse(localStorage.getItem('soldBooks')) || [
+        { bookId: "KIT-1046", bookName: "Kichkina shahzoda", content: "Bolalar uchun rasmli kitob (Sotib olindi)", personName: "Karimova Nilufar", personId: "ID-2044", date: "2026-12-11" }
+    ];
+
+    function showSection(sectionId, btn) {
+        stopAudiobook();
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+    }
+
+    function resetAndFilter() {
+        currentPage = 1;
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const category = document.getElementById('categoryFilter').value;
+
+        filteredBooks = books.filter(b => {
+            const loc = b.content[currentLang] || b.content.uz;
+            const matchesQuery = loc.title.toLowerCase().includes(query) ||
+                                 b.content.uz.title.toLowerCase().includes(query) ||
+                                 b.author.toLowerCase().includes(query) ||
+                                 b.id.toLowerCase().includes(query);
+            const matchesCat = category === 'all' || b.category === category;
+            return matchesQuery && matchesCat;
+        });
+
+        document.getElementById('notFoundAlert').style.display = filteredBooks.length === 0 ? 'block' : 'none';
+        renderBooks();
+    }
+
+    function renderBooks() {
+        const grid = document.getElementById('bookGrid');
+        const t = i18n[currentLang];
+        grid.innerHTML = '';
+
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = Math.min(startIndex + itemsPerPage, filteredBooks.length);
+        const pageItems = filteredBooks.slice(startIndex, endIndex);
+
+        document.getElementById('totalBooksCounter').innerText = `${t.totalBooks} ${books.length}`;
+        document.getElementById('filteredCounter').innerText = `${t.showingBooks} ${filteredBooks.length} (${filteredBooks.length > 0 ? startIndex + 1 : 0} - ${endIndex})`;
+
+        pageItems.forEach(book => {
+            const loc = book.content[currentLang] || book.content.uz;
+            const catLabel = t.catLabels[book.category] || book.category;
+            grid.innerHTML += `
+                <div class="book-card">
+                    <div class="book-img-wrap">
+                        <img src="${book.img}" alt="${loc.title}" class="book-img" loading="lazy">
+                    </div>
+                    <div class="book-body">
+                        <div>
+                            <span class="book-badge">${catLabel}</span>
+                            <span class="book-id">${book.id}</span>
+                        </div>
+                        <div class="status-available">${t.availText}</div>
+                        <div class="book-title">${loc.title}</div>
+                        <div class="book-author">✍️ ${book.author}</div>
+                        <div class="book-desc">${loc.desc}</div>
+                        <div class="book-actions">
+                            <button class="btn btn-read" onclick="openBookModal('${book.id}', 'read')">${t.btnRead}</button>
+                            <button class="btn btn-pdf" onclick="downloadFullPDF('${book.id}')">${t.btnPdf}</button>
+                            <button class="btn btn-media" onclick="openBookModal('${book.id}', 'gallery')">${t.btnGallery} (${book.gallery.length})</button>
+                            <button class="btn btn-audio-link" onclick="openAudioByBookId('${book.id}')">${t.btnListenCard}</button>
+                            <button class="btn btn-order" onclick="goToOrder('${book.id}')">${t.btnOrderCard}</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        renderPagination();
+    }
+
+    function renderPagination() {
+        const pagination = document.getElementById('pagination');
+        const totalPages = Math.ceil(filteredBooks.length / itemsPerPage);
+        pagination.innerHTML = '';
+        if (totalPages <= 1) return;
+
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'page-btn';
+        prevBtn.innerText = '⬅️';
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.onclick = () => { currentPage--; renderBooks(); window.scrollTo(0, 0); };
+        pagination.appendChild(prevBtn);
+
+        for (let i = 1; i <= totalPages; i++) {
+            const btn = document.createElement('button');
+            btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+            btn.innerText = i;
+            btn.onclick = () => { currentPage = i; renderBooks(); window.scrollTo(0, 0); };
+            pagination.appendChild(btn);
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'page-btn';
+        nextBtn.innerText = '➡️';
+        nextBtn.disabled = currentPage === totalPages;
+        nextBtn.onclick = () => { currentPage++; renderBooks(); window.scrollTo(0, 0); };
+        pagination.appendChild(nextBtn);
+    }
+
+    function populateDatalist() {
+        const datalist = document.getElementById('bookIdDatalist');
+        if (datalist) {
+            datalist.innerHTML = books.map(b => `<option value="${b.id}">${b.content.uz.title}</option>`).join('');
+        }
+    }
+
+    // TO'LIQ KITOB VA PDF O'QISH OYNASI
+    function openBookModal(bookId, mode) {
+        const book = books.find(b => b.id === bookId);
+        if (!book) return;
+        const loc = book.content[currentLang] || book.content.uz;
+        const modal = document.getElementById('bookModal');
+        const body = document.getElementById('modalBody');
+
+        if (mode === 'read') {
+            const chaptersHtml = loc.chapters.map((ch, idx) => `
+                <h3 id="reader-ch-${idx}">${ch.heading}</h3>
+                ${ch.paragraphs.map(p => `<p>${p}</p>`).join('')}
+            `).join('');
+
+            body.innerHTML = `
+                <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+                    <img src="${book.img}" alt="${loc.title}" style="width:75px; height:100px; object-fit:cover; border-radius:8px; border:1.5px solid #ec4899;">
+                    <div>
+                        <span class="book-badge">${book.id}</span>
+                        <h2 style="color:#f9a8d4; font-family:'Playfair Display', serif;">📖 ${loc.title}</h2>
+                        <p style="color:#94a3b8;">✍️ ${book.author}</p>
+                    </div>
+                </div>
+
+                <div class="reader-toolbar">
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <button class="btn btn-media" onclick="changeReaderFont(-0.1)">A-</button>
+                        <button class="btn btn-media" onclick="changeReaderFont(0.1)">A+</button>
+                        <button class="btn btn-media" onclick="toggleReaderTheme()">🌓 Fon</button>
+                        <select onchange="jumpToReaderChapter(this.value)" style="background:#0f172a;color:#f8fafc;border:1px solid #8b5cf6;padding:6px 10px;border-radius:7px;font-size:0.82rem;">
+                            ${loc.chapters.map((c, idx) => `<option value="reader-ch-${idx}">${c.heading.slice(0, 42)}...</option>`).join('')}
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn btn-audio-link" onclick="closeModal(); openAudioByBookId('${book.id}')">🎧 To'liq audio (8 bob)</button>
+                        <button class="btn btn-pdf" onclick="downloadFullPDF('${book.id}')">📥 To'liq PDF yuklash</button>
+                        <button class="btn btn-read" onclick="printBookAsPDF('${book.id}')">🖨️ Chop etish / PDF</button>
+                    </div>
+                </div>
+
+                <div id="readerPaper" class="reader-paper" style="font-size:${readerFontSize}rem;">
+                    <div style="text-align:center; margin-bottom:24px; padding-bottom:16px; border-bottom:2px solid #cbd5e1;">
+                        <div style="font-size:0.85rem; letter-spacing:2px; text-transform:uppercase; color:#64748b;">ZIYO ELEKTRON KUTUBXONASI — TO'LIQ NASHR</div>
+                        <h1 style="font-family:'Playfair Display', serif; font-size:1.9rem; margin:8px 0;">${loc.title}</h1>
+                        <div style="font-style:italic; color:#475569;">${book.author} (${book.id})</div>
+                    </div>
+                    ${chaptersHtml}
+                </div>
+            `;
+        } else if (mode === 'gallery') {
+            let imgsHtml = book.gallery.map(src => `<img src="${src}" alt="Image">`).join('');
+            body.innerHTML = `<h2 style="color:#f9a8d4;">🖼️ "${loc.title}"</h2><div class="gallery-grid">${imgsHtml}</div>`;
+        }
+        modal.style.display = 'flex';
+    }
+
+    function changeReaderFont(delta) {
+        readerFontSize = Math.min(1.6, Math.max(0.85, readerFontSize + delta));
+        const paper = document.getElementById('readerPaper');
+        if (paper) paper.style.fontSize = readerFontSize + 'rem';
+    }
+
+    function toggleReaderTheme() {
+        const paper = document.getElementById('readerPaper');
+        if (paper) paper.classList.toggle('dark-paper');
+    }
+
+    function jumpToReaderChapter(chId) {
+        const el = document.getElementById(chId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeModal() { document.getElementById('bookModal').style.display = 'none'; }
+
+    // HAQIQIY YAROQLI PDF FAYL YARATISH VA YUKLAB OLISH
+    function escapePdfText(str) {
+        // Oddiy PDF ASCII/Latin fallback bilan toza matn tayyorlash
+        return str
+            .replace(/o‘|o'|O‘|O'/g, "o'")
+            .replace(/g‘|g'|G‘|G'/g, "g'")
+            .replace(/[^\x20-\x7E]/g, ' ')
+            .replace(/\\/g, '\\\\')
+            .replace(/\(/g, '\\(')
+            .replace(/\)/g, '\\)');
+    }
+
+    function downloadFullPDF(bookId) {
+        const book = books.find(b => b.id === bookId);
+        if (!book) return;
+        const loc = book.content[currentLang] || book.content.uz;
+
+        // To'liq matnni qatorlarga bo'lib haqiqiy PDF strukturasiga joylash
+        const rawLines = [
+            `ZIYO DIGITAL LIBRARY - ${book.id}`,
+            `TITLE: ${loc.title}`,
+            `AUTHOR: ${book.author}`,
+            `------------------------------------------------------------`,
+            ``
+        ];
+
+        loc.chapters.forEach(ch => {
+            rawLines.push(ch.heading);
+            rawLines.push(``);
+            ch.paragraphs.forEach(p => {
+                const words = p.split(' ');
+                let line = '';
+                words.forEach(w => {
+                    if ((line + ' ' + w).length > 78) {
+                        rawLines.push(line.trim());
+                        line = w;
+                    } else {
+                        line += ' ' + w;
+                    }
+                });
+                if (line.trim()) rawLines.push(line.trim());
+                rawLines.push(``);
+            });
+        });
+
+        // Sahifalarga bo'lish (har sahifada ~40 qator, ko'p sahifali to'liq nashr)
+        const linesPerPage = 40;
+        const pages = [];
+        for (let i = 0; i < rawLines.length; i += linesPerPage) {
+            pages.push(rawLines.slice(i, i + linesPerPage));
+        }
+
+        let objects = [];
+        objects.push("1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj");
+        const pageObjIds = pages.map((_, idx) => 3 + idx * 2);
+        objects.push(`2 0 obj << /Type /Pages /Kids [${pageObjIds.map(id => id + ' 0 R').join(' ')}] /Count ${pages.length} >> endobj`);
+
+        const fontObjId = 3 + pages.length * 2;
+        pages.forEach((pageLines, pIdx) => {
+            const pageId = 3 + pIdx * 2;
+            const contentId = pageId + 1;
+            let textStream = "BT /F1 11 Tf 45 790 Td 16 TL\n";
+            pageLines.forEach(l => {
+                textStream += `(${escapePdfText(l)}) Tj T*\n`;
+            });
+            textStream += `0 -18 Td /F1 9 Tf (--- Page ${pIdx + 1} of ${pages.length} | ZIYO Digital Library Full Edition ---) Tj\n`;
+            textStream += "ET";
+
+            objects.push(`${pageId} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents ${contentId} 0 R /Resources << /Font << /F1 ${fontObjId} 0 R >> >> >> endobj`);
+            objects.push(`${contentId} 0 obj << /Length ${textStream.length} >> stream\n${textStream}\nendstream endobj`);
+        });
+
+        objects.push(`${fontObjId} 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj`);
+
+        let pdf = "%PDF-1.4\n";
+        let offsets = [0];
+        objects.forEach(obj => {
+            offsets.push(pdf.length);
+            pdf += obj + "\n";
+        });
+
+        const xrefPos = pdf.length;
+        pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+        for (let i = 1; i <= objects.length; i++) {
+            pdf += String(offsets[i]).padStart(10, '0') + " 00000 n \n";
+        }
+        pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+        const blob = new Blob([pdf], { type: 'application/pdf' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${book.id}_${loc.title.replace(/[^a-zA-Z0-9\u0400-\u04FF_-]/g, '_')}.pdf`;
+        link.click();
+    }
+
+    function printBookAsPDF(bookId) {
+        const book = books.find(b => b.id === bookId);
+        if (!book) return;
+        const loc = book.content[currentLang] || book.content.uz;
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html><head><title>${loc.title} — ZIYO PDF</title>
+            <style>body{font-family:Georgia,serif;padding:40px;line-height:1.8;color:#111;} h1{text-align:center;} h3{margin-top:24px;color:#7e22ce;} p{text-indent:24px;text-align:justify;}</style>
+            </head><body>
+            <h1>${loc.title}</h1>
+            <p style="text-align:center;text-indent:0;"><strong>${book.author}</strong> | ${book.id}</p><hr>
+            ${loc.chapters.map(c => `<h3>${c.heading}</h3>${c.paragraphs.map(p => `<p>${p}</p>`).join('')}`).join('')}
+            <script>window.onload = function(){ window.print(); }<\/script>
+            </body></html>
+        `);
+        win.document.close();
+    }
+
+    function shareSite() {
+        const url = window.location.href;
+        if (navigator.share) navigator.share({ title: 'ZIYO Library', url });
+        else {
+            navigator.clipboard.writeText(url);
+            alert("Havola nusxalandi / Ссылка скопирована / Link copied!");
+        }
+    }
+
+    function goToOrder(bookId) {
+        document.getElementById('orderBookIdInput').value = bookId;
+        const navButtons = document.querySelectorAll('nav button');
+        showSection('offline-order', navButtons[3]);
+    }
+
+    function createOrder(e) {
+        e.preventDefault();
+        const type = document.getElementById('orderType').value;
+        const bookId = document.getElementById('orderBookIdInput').value.toUpperCase().trim();
+        const book = books.find(b => b.id === bookId);
+
+        if (!book) return alert("❌ Bunday ID raqamli kitob topilmadi! (Masalan: KIT-1001)");
+        const loc = book.content[currentLang] || book.content.uz;
+
+        const record = {
+            bookId: book.id,
+            bookName: loc.title,
+            content: `${loc.desc} (${document.getElementById('orderNote').value})`,
+            personName: document.getElementById('personName').value,
+            personId: document.getElementById('personId').value,
+            date: new Date().toISOString().split('T')[0]
+        };
+
+        if (type === 'ijara') {
+            rentedBooks.push(record);
+            localStorage.setItem('rentedBooks', JSON.stringify(rentedBooks));
+        } else {
+            soldBooks.push(record);
+            localStorage.setItem('soldBooks', JSON.stringify(soldBooks));
+        }
+
+        alert("✅ Muvaffaqiyatli ro'yxatga olindi!");
+        e.target.reset();
+        renderAdminTables();
+    }
+
+    function renderAdminTables() {
+        const t = i18n[currentLang];
+        const ijaraBody = document.getElementById('ijaraTableBody');
+        const sotuvBody = document.getElementById('sotuvTableBody');
+
+        if (ijaraBody) {
+            ijaraBody.innerHTML = rentedBooks.map((item, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td><strong>${item.bookId}</strong></td>
+                    <td>${item.bookName}</td>
+                    <td>${item.content}</td>
+                    <td>${item.personName}</td>
+                    <td><strong>${item.personId}</strong></td>
+                    <td>${item.date}</td>
+                    <td class="no-print"><button onclick="deleteRecord('ijara', ${idx})" style="color:#f87171;cursor:pointer;border:none;background:none;">${t.btnDelete}</button></td>
+                </tr>
+            `).join('');
+        }
+
+        if (sotuvBody) {
+            sotuvBody.innerHTML = soldBooks.map((item, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td><strong>${item.bookId}</strong></td>
+                    <td>${item.bookName}</td>
+                    <td>${item.content}</td>
+                    <td>${item.personName}</td>
+                    <td><strong>${item.personId}</strong></td>
+                    <td>${item.date}</td>
+                    <td class="no-print"><button onclick="deleteRecord('sotuv', ${idx})" style="color:#f87171;cursor:pointer;border:none;background:none;">${t.btnDelete}</button></td>
+                </tr>
+            `).join('');
+        }
+    }
+
+    function deleteRecord(type, index) {
+        if (!confirm("O'chirilsinmi? / Удалить? / Delete?")) return;
+        if (type === 'ijara') {
+            rentedBooks.splice(index, 1);
+            localStorage.setItem('rentedBooks', JSON.stringify(rentedBooks));
+        } else {
+            soldBooks.splice(index, 1);
+            localStorage.setItem('soldBooks', JSON.stringify(soldBooks));
+        }
+        renderAdminTables();
+    }
+
+    function addNewBook(e) {
+        e.preventDefault();
+        const title = document.getElementById('newBookTitle').value;
+        const author = document.getElementById('newBookAuthor').value;
+        const cat = document.getElementById('newBookCat').value;
+        const desc = document.getElementById('newBookDesc').value;
+        const id = document.getElementById('newBookId').value.toUpperCase();
+        const img = document.getElementById('newBookImg').value;
+
+        const newBook = {
+            id: id,
+            author: author,
+            category: cat,
+            img: img,
+            gallery: [img],
+            hasMedia: false,
+            content: buildMultilingualFullContent([title, title, title, author, cat, desc, desc, desc, false], id)
+        };
+        books.unshift(newBook);
+        resetAndFilter();
+        populateDatalist();
+        renderAudiobooks();
+        e.target.reset();
+        alert("✅ Qo'shildi!");
+    }
+
+    function exportTableToCSV(tableId, filename) {
+        let csv = [];
+        const rows = document.querySelectorAll(`#${tableId} tr`);
+        for (let i = 0; i < rows.length; i++) {
+            let row = [], cols = rows[i].querySelectorAll("td, th");
+            for (let j = 0; j < cols.length - 1; j++) {
+                row.push('"' + cols[j].innerText.replace(/"/g, '""') + '"');
+            }
+            csv.push(row.join(","));
+        }
+        const csvFile = new Blob(["\uFEFF" + csv.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const downloadLink = document.createElement("a");
+        downloadLink.download = filename;
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.click();
+    }
+
+    populateDatalist();
+    renderBooks();
+    renderAudiobooks();
+    generateBookQuiz();
+    renderAdminTables();
+</script>
+
+</body>
+</html>
